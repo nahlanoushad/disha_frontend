@@ -7,6 +7,7 @@ import StudentRegister from './pages/StudentRegister.jsx';
 import StudentVerifyOtp from './pages/StudentVerifyOtp.jsx';
 import StudentLogin from './pages/StudentLogin.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
+import LocationOnboarding from './pages/student/LocationOnboarding.jsx';
 import {
   GraduationCap,
   ShieldCheck,
