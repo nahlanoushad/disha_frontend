@@ -305,6 +305,93 @@ export const api = {
     const queryString = query.toString();
     const endpoint = queryString ? `/admin/career-assessment/preview?${queryString}` : '/admin/career-assessment/preview';
     return request(endpoint);
+  },
+
+  // ─── College Management ───────────────────────────────────────────────────
+
+  /**
+   * Get all colleges with optional search, type, state, district filters.
+   * Backend returns a raw array by default; a paginated envelope when
+   * page / limit params are supplied.
+   */
+  async getColleges(params = {}) {
+    const query = new URLSearchParams();
+    if (params.search)   query.append('search',   params.search);
+    if (params.type  && params.type   !== 'all') query.append('type',   params.type);
+    if (params.state && params.state  !== 'all') query.append('state',  params.state);
+    if (params.sort)     query.append('sort',     params.sort);
+    if (params.page)     query.append('page',     params.page);
+    if (params.limit)    query.append('limit',    params.limit);
+    const qs = query.toString();
+    const endpoint = qs ? `/colleges?${qs}` : '/colleges';
+    const data = await request(endpoint);
+    // Normalise: raw array OR { data: { colleges: [] } }
+    if (Array.isArray(data)) return { colleges: data, total: data.length };
+    if (data?.data?.colleges) return { colleges: data.data.colleges, total: data.totalItems ?? data.data.colleges.length, pagination: data.pagination };
+    return { colleges: [], total: 0 };
+  },
+
+  /**
+   * Get a single college by MongoDB _id.
+   */
+  async getCollegeById(id) {
+    return request(`/colleges/${id}`);
+  },
+
+  /**
+   * Create a new college (POST /api/colleges).
+   * Required: name, location.address, type.
+   */
+  async createCollege(data) {
+    return request('/colleges', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Update an existing college (PUT /api/colleges/:id).
+   */
+  async updateCollege(id, data) {
+    return request(`/colleges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Delete a college (DELETE /api/colleges/:id).
+   */
+  async deleteCollege(id) {
+    return request(`/colleges/${id}`, {
+      method: 'DELETE'
+    });
+  },
+
+  // ─── Support Requests (Admin) ─────────────────────────────────────────────
+
+  /**
+   * Get all student support requests.
+   * Optional params: status, search, page, limit.
+   */
+  async getSupportRequests(params = {}) {
+    const query = new URLSearchParams();
+    if (params.status && params.status !== 'all') query.append('status', params.status);
+    if (params.search)  query.append('search', params.search);
+    if (params.page)    query.append('page',   params.page);
+    if (params.limit)   query.append('limit',  params.limit);
+    const qs = query.toString();
+    return request(qs ? `/support?${qs}` : '/support');
+  },
+
+  /**
+   * Update the status of a support request.
+   */
+  async updateSupportRequestStatus(id, status) {
+    return request(`/support/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
   }
 };
 

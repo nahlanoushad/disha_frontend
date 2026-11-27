@@ -26,6 +26,8 @@ const PublicHomePage = ({
   onGoToAdmin, 
   onGoToStudentLogin, 
   onGoToStudentRegister,
+  onGoToCourses,
+  onGoToAptitude,
   isAdminAuthenticated = false,
   isStudentAuthenticated = false
 }) => {
@@ -194,7 +196,10 @@ const PublicHomePage = ({
               How it Works
             </button>
             <button
-              onClick={() => scrollToSection('courses')}
+              onClick={() => {
+                if (onGoToCourses) onGoToCourses();
+                else scrollToSection('courses');
+              }}
               style={{ background: 'none', border: 'none', fontSize: '0.88rem', fontWeight: 500, color: '#334155', cursor: 'pointer', transition: 'color 0.2s', padding: '0.35rem 0.2rem' }}
               onMouseOver={(e) => (e.target.style.color = '#1d4ed8')}
               onMouseOut={(e) => (e.target.style.color = '#334155')}
@@ -218,7 +223,10 @@ const PublicHomePage = ({
               Exams
             </button>
             <button
-              onClick={() => scrollToSection('aptitude')}
+              onClick={() => {
+                if (onGoToAptitude) onGoToAptitude();
+                else scrollToSection('aptitude');
+              }}
               style={{ background: 'none', border: 'none', fontSize: '0.88rem', fontWeight: 600, color: '#0d9488', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.35rem 0.2rem' }}
             >
               <Sparkles size={14} />
@@ -299,7 +307,11 @@ const PublicHomePage = ({
               How DISHA Helps
             </button>
             <button
-              onClick={() => scrollToSection('courses')}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                if (onGoToCourses) onGoToCourses();
+                else scrollToSection('courses');
+              }}
               style={{ background: 'none', border: 'none', textAlign: 'left', fontSize: '1rem', fontWeight: 500, color: '#334155', padding: '0.4rem 0' }}
             >
               Explore Courses
@@ -317,7 +329,11 @@ const PublicHomePage = ({
               Entrance Exams
             </button>
             <button
-              onClick={() => scrollToSection('aptitude')}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                if (onGoToAptitude) onGoToAptitude();
+                else scrollToSection('aptitude');
+              }}
               style={{ background: 'none', border: 'none', textAlign: 'left', fontSize: '1rem', fontWeight: 600, color: '#0d9488', padding: '0.4rem 0' }}
             >
               Career Assessment
@@ -422,7 +438,7 @@ const PublicHomePage = ({
             {/* Primary & Secondary Action Buttons */}
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <button
-                onClick={onGoToStudentRegister}
+                onClick={onGoToCourses}
                 className="disha-btn-white"
               >
                 Explore Courses
@@ -430,7 +446,7 @@ const PublicHomePage = ({
               </button>
 
               <button
-                onClick={() => scrollToSection('aptitude')}
+                onClick={onGoToAptitude}
                 className="disha-btn-outline-white"
               >
                 <Sparkles size={18} />
@@ -703,7 +719,7 @@ const PublicHomePage = ({
             </div>
 
             <button
-              onClick={onGoToStudentRegister}
+              onClick={onGoToCourses}
               className="disha-btn-primary"
             >
               Explore All Courses
@@ -1115,7 +1131,7 @@ const PublicHomePage = ({
 
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
-                onClick={onGoToStudentRegister}
+                onClick={onGoToAptitude}
                 className="disha-btn-teal"
                 style={{
                   padding: '0.85rem 1.8rem',

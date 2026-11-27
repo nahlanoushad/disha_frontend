@@ -22,7 +22,9 @@ import {
   ShieldCheck,
   UserCheck,
   Key,
-  Bell
+  Bell,
+  LifeBuoy,
+  AlertCircle
 } from 'lucide-react';
 import CategoriesTab from '../components/CategoriesTab.jsx';
 import CoursesTab from '../components/CoursesTab.jsx';
@@ -30,6 +32,7 @@ import EntranceExamsTab from '../components/EntranceExamsTab.jsx';
 import StudentsTab from '../components/StudentsTab.jsx';
 import NotificationsTab from '../components/NotificationsTab.jsx';
 import CareerAssessmentQuestionsTab from '../components/CareerAssessmentQuestionsTab.jsx';
+import CollegesTab from '../components/CollegesTab.jsx';
 
 const AdminDashboard = ({ onNavigateToPublic }) => {
   const { admin, logout, refreshProfile, token } = useAuth();
@@ -94,23 +97,66 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Sample data for Colleges
-  const collegesList = [
-    { id: 1, name: 'College of Engineering Trivandrum (CET)', location: 'Thiruvananthapuram, Kerala', type: 'Government', naac: 'A++', rank: '#1 State' },
-    { id: 2, name: 'Government Medical College (GMC)', location: 'Kozhikode, Kerala', type: 'Government Medical', naac: 'A+', rank: '#2 State' },
-    { id: 3, name: 'National Institute of Technology (NIT)', location: 'Calicut, Kerala', type: 'Institute of National Importance', naac: 'A++', rank: '#23 NIRF' },
-    { id: 4, name: 'Model Engineering College (MEC)', location: 'Kochi, Kerala', type: 'Govt. Controlled Self-Financing', naac: 'A', rank: '#4 State' },
-    { id: 5, name: 'St. Teresa\'s College (Autonomous)', location: 'Ernakulam, Kerala', type: 'Arts & Science', naac: 'A++', rank: '#41 NIRF' }
-  ];
+  // ── Support Requests (live from MongoDB) ──────────────────────────────────
+  const [supportRequests,     setSupportRequests]     = useState([]);
+  const [supportLoading,      setSupportLoading]      = useState(false);
+  const [supportError,        setSupportError]        = useState('');
+  const [supportStatusFilter, setSupportStatusFilter] = useState('all');
+  const [supportSearch,       setSupportSearch]       = useState('');
+  const [updatingStatusId,    setUpdatingStatusId]    = useState(null);
 
-  // Sample data for Inquiries
-  const recentInquiries = [
-    { id: 'INQ-1082', student: 'Aarav Nair', stream: 'Computer Science & AI', targetCollege: 'CET Trivandrum', status: 'Guided', date: 'Just now' },
-    { id: 'INQ-1081', student: 'Fathima Rafeeq', stream: 'Biotechnology / MBBS', targetCollege: 'GMC Kozhikode', status: 'In Review', date: '25 mins ago' },
-    { id: 'INQ-1080', student: 'Rohan Kurien', stream: 'Aerospace Engineering', targetCollege: 'IIST / NIT Calicut', status: 'Pending', date: '2 hours ago' },
-    { id: 'INQ-1079', student: 'Ananya Menon', stream: 'B.Des & Digital Media', targetCollege: 'NIFT / St. Teresa\'s', status: 'Guided', date: 'Yesterday' },
-    { id: 'INQ-1078', student: 'Devadath S.', stream: 'Data Science & Cyber Sec', targetCollege: 'MEC Kochi', status: 'Guided', date: '2 days ago' }
-  ];
+  const fetchSupportRequests = async (opts = {}) => {
+    setSupportLoading(true);
+    setSupportError('');
+    try {
+      const params = {
+        status: opts.status !== undefined ? opts.status : supportStatusFilter,
+        search: opts.search !== undefined ? opts.search : supportSearch
+      };
+      const data = await api.getSupportRequests(params);
+      setSupportRequests(data?.data?.supportRequests || []);
+    } catch (err) {
+      setSupportError(err.message || 'Failed to load support requests.');
+      setSupportRequests([]);
+    } finally {
+      setSupportLoading(false);
+    }
+  };
+
+  // Fetch when the inquiries or overview tab becomes active
+  useEffect(() => {
+    if (activeTab === 'inquiries' || activeTab === 'overview') {
+      fetchSupportRequests();
+    }
+  }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleUpdateSupportStatus = async (id, newStatus) => {
+    setUpdatingStatusId(id);
+    try {
+      await api.updateSupportRequestStatus(id, newStatus);
+      setSupportRequests((prev) =>
+        prev.map((r) => r._id === id ? { ...r, status: newStatus } : r)
+      );
+    } catch (err) {
+      alert(err.message || 'Failed to update status.');
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
+  const formatDate = (iso) => {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  // Sample data for Inquiries — REMOVED, now fetched from MongoDB
 
   return (
     <div style={{
@@ -716,10 +762,14 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
               <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1e1035' }}>Recent Higher Ed Inquiries</h3>
-                    <p style={{ fontSize: '0.78rem', color: '#7c6f93' }}>Students awaiting counseling feedback and college cutoff assessment</p>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1e1035' }}>Recent Student Inquiries</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#7c6f93' }}>Direct support and counseling inquiries submitted by students</p>
                   </div>
-                  <button className="btn-secondary" style={{ fontSize: '0.8rem', padding: '0.4rem 0.85rem' }}>
+                  <button
+                    onClick={() => setActiveTab('inquiries')}
+                    className="btn-secondary"
+                    style={{ fontSize: '0.8rem', padding: '0.4rem 0.85rem', cursor: 'pointer' }}
+                  >
                     View All Inquiries
                   </button>
                 </div>
@@ -728,29 +778,50 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                     <thead>
                       <tr style={{ borderBottom: '1.5px solid #ede9fe', color: '#7c6f93', backgroundColor: '#faf5ff' }}>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>ID</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Student Name</th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Preferred Stream</th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Target College</th>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Request Title</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Status</th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Timestamp</th>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Submission Date</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {recentInquiries.map((inq) => (
-                        <tr key={inq.id} style={{ borderBottom: '1px solid #ede9fe', transition: 'background 0.2s' }}>
-                          <td style={{ padding: '0.85rem 1rem', color: '#7c3aed', fontWeight: 600 }}>{inq.id}</td>
-                          <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#1e1035' }}>{inq.student}</td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.stream}</td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.targetCollege}</td>
-                          <td style={{ padding: '0.85rem 1rem' }}>
-                            <span className={`badge ${inq.status === 'Guided' ? 'badge-emerald' : inq.status === 'In Review' ? 'badge-amber' : 'badge-violet'}`}>
-                              {inq.status}
-                            </span>
+                      {supportLoading && supportRequests.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} style={{ padding: '1.5rem', textAlign: 'center', color: '#7c6f93' }}>
+                            Loading recent inquiries...
                           </td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#7c6f93', fontSize: '0.78rem' }}>{inq.date}</td>
                         </tr>
-                      ))}
+                      ) : supportRequests.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} style={{ padding: '1.5rem', textAlign: 'center', color: '#7c6f93' }}>
+                            No student inquiries submitted yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        supportRequests.slice(0, 5).map((inq) => (
+                          <tr key={inq._id} style={{ borderBottom: '1px solid #ede9fe', transition: 'background 0.2s' }}>
+                            <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#1e1035' }}>
+                              {inq.student?.name || 'Student'}
+                              {inq.student?.email && (
+                                <div style={{ fontSize: '0.75rem', fontWeight: 400, color: '#7c6f93' }}>
+                                  {inq.student.email}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', color: '#1e1035', fontWeight: 600 }}>
+                              {inq.title}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem' }}>
+                              <span className={`badge ${inq.status === 'Resolved' ? 'badge-emerald' : inq.status === 'In Review' ? 'badge-violet' : 'badge-amber'}`}>
+                                {inq.status}
+                              </span>
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', color: '#7c6f93', fontSize: '0.78rem' }}>
+                              {formatDate(inq.createdAt)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -760,59 +831,7 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
 
           {/* TAB 2: COLLEGES */}
           {activeTab === 'colleges' && (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Higher Education Institutions</h2>
-                  <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Verified government, autonomous, and private partner colleges</p>
-                </div>
-                <button className="btn-primary" style={{ fontSize: '0.85rem', padding: '0.6rem 1rem' }}>
-                  + Add New College
-                </button>
-              </div>
-
-              <div style={{ display: 'grid', gap: '1rem' }}>
-                {collegesList.map((college) => (
-                  <div key={college.id} className="glass-panel glass-panel-hover" style={{
-                    padding: '1.25rem 1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                      <div style={{
-                        width: '46px',
-                        height: '46px',
-                        borderRadius: '12px',
-                        backgroundColor: '#f5f3ff',
-                        border: '1px solid #ddd6fe',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#7c3aed'
-                      }}>
-                        <Building2 size={24} />
-                      </div>
-                      <div>
-                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.2rem' }}>{college.name}</h4>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.78rem', color: '#7c6f93' }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                            <MapPin size={13} /> {college.location}
-                          </span>
-                          <span>•</span>
-                          <span>{college.type}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span className="badge badge-violet">NAAC: {college.naac}</span>
-                      <span className="badge badge-emerald">{college.rank}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <CollegesTab />
           )}
 
           {/* TAB 3: CATEGORIES */}
@@ -851,42 +870,174 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
           {/* TAB 4: INQUIRIES */}
           {activeTab === 'inquiries' && (
             <div>
-              <div style={{ marginBottom: '1.5rem' }}>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Student Counseling Inquiries</h2>
-                <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Direct requests submitted by higher secondary students</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Student Inquiries & Support</h2>
+                  <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>All support requests and inquiries submitted by registered students</p>
+                </div>
+                <button
+                  onClick={() => fetchSupportRequests()}
+                  disabled={supportLoading}
+                  className="btn-secondary"
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', padding: '0.55rem 0.9rem', cursor: supportLoading ? 'not-allowed' : 'pointer' }}
+                >
+                  <RefreshCw size={14} className={supportLoading ? 'spinner' : ''} />
+                  Refresh
+                </button>
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem' }}>
+              {/* Filters toolbar */}
+              <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
+                  <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#a89ec0' }} />
+                  <input
+                    style={{
+                      width: '100%',
+                      padding: '0.65rem 0.9rem 0.65rem 2.2rem',
+                      borderRadius: '8px',
+                      border: '1.5px solid #ddd6fe',
+                      fontSize: '0.88rem',
+                      color: '#1e1035',
+                      backgroundColor: '#fff',
+                      outline: 'none',
+                      boxSizing: 'border-box'
+                    }}
+                    value={supportSearch}
+                    onChange={(e) => {
+                      setSupportSearch(e.target.value);
+                      fetchSupportRequests({ search: e.target.value });
+                    }}
+                    placeholder="Search by student name, email, or request title..."
+                  />
+                </div>
+
+                <select
+                  style={{
+                    padding: '0.65rem 0.9rem',
+                    borderRadius: '8px',
+                    border: '1.5px solid #ddd6fe',
+                    fontSize: '0.88rem',
+                    color: '#1e1035',
+                    backgroundColor: '#fff',
+                    outline: 'none',
+                    minWidth: '160px'
+                  }}
+                  value={supportStatusFilter}
+                  onChange={(e) => {
+                    setSupportStatusFilter(e.target.value);
+                    fetchSupportRequests({ status: e.target.value });
+                  }}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Review">In Review</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+
+              {/* Error state */}
+              {supportError && (
+                <div style={{
+                  display: 'flex', alignItems: 'center', gap: '0.5rem',
+                  backgroundColor: '#fef2f2', border: '1px solid #fecaca',
+                  borderRadius: '8px', padding: '0.75rem 1rem',
+                  color: '#dc2626', fontSize: '0.88rem', marginBottom: '1rem'
+                }}>
+                  <AlertCircle size={16} />
+                  {supportError}
+                </div>
+              )}
+
+              {/* Inquiries Table */}
+              <div className="glass-panel" style={{ padding: '1.5rem', overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
                     <tr style={{ borderBottom: '1.5px solid #ede9fe', color: '#7c6f93', backgroundColor: '#faf5ff' }}>
-                      <th style={{ padding: '0.75rem 1rem' }}>ID</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Student Name</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Stream</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Target College</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Status</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Action</th>
+                      <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Student</th>
+                      <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Title & Description</th>
+                      <th style={{ padding: '0.75rem 1rem', fontWeight: 600, minWidth: '120px' }}>Status</th>
+                      <th style={{ padding: '0.75rem 1rem', fontWeight: 600, minWidth: '150px' }}>Submitted Date</th>
+                      <th style={{ padding: '0.75rem 1rem', fontWeight: 600, textAlign: 'right' }}>Update Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {recentInquiries.map((inq) => (
-                      <tr key={inq.id} style={{ borderBottom: '1px solid #ede9fe' }}>
-                        <td style={{ padding: '0.85rem 1rem', color: '#7c3aed', fontWeight: 600 }}>{inq.id}</td>
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#1e1035' }}>{inq.student}</td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.stream}</td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.targetCollege}</td>
-                        <td style={{ padding: '0.85rem 1rem' }}>
-                          <span className={`badge ${inq.status === 'Guided' ? 'badge-emerald' : inq.status === 'In Review' ? 'badge-amber' : 'badge-violet'}`}>
-                            {inq.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '0.85rem 1rem' }}>
-                          <button className="btn-secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}>
-                            Respond
-                          </button>
+                    {supportLoading && supportRequests.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ padding: '2.5rem', textAlign: 'center', color: '#7c6f93' }}>
+                          <RefreshCw size={24} className="spinner" style={{ margin: '0 auto 0.5rem', color: '#7c3aed' }} />
+                          <p>Loading inquiries from MongoDB...</p>
                         </td>
                       </tr>
-                    ))}
+                    ) : supportRequests.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ padding: '2.5rem', textAlign: 'center', color: '#7c6f93' }}>
+                          <LifeBuoy size={36} color="#c4b5fd" style={{ margin: '0 auto 0.75rem' }} />
+                          <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.3rem' }}>No Inquiries Found</h4>
+                          <p style={{ fontSize: '0.82rem' }}>
+                            {supportSearch || supportStatusFilter !== 'all'
+                              ? 'No requests match your current search or status filter.'
+                              : 'No students have submitted support requests yet.'}
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      supportRequests.map((req) => (
+                        <tr key={req._id} style={{ borderBottom: '1px solid #ede9fe', verticalAlign: 'top' }}>
+                          <td style={{ padding: '1rem' }}>
+                            <div style={{ fontWeight: 700, color: '#1e1035' }}>
+                              {req.student?.name || 'Unknown Student'}
+                            </div>
+                            {req.student?.email && (
+                              <div style={{ fontSize: '0.76rem', color: '#7c6f93', marginTop: '0.15rem' }}>
+                                {req.student.email}
+                              </div>
+                            )}
+                            {req.student?.phone && (
+                              <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '0.1rem' }}>
+                                📞 {req.student.phone}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ padding: '1rem', maxWidth: '380px' }}>
+                            <div style={{ fontWeight: 700, color: '#1e1035', marginBottom: '0.3rem' }}>
+                              {req.title}
+                            </div>
+                            <div style={{ fontSize: '0.82rem', color: '#5b5273', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                              {req.description}
+                            </div>
+                          </td>
+                          <td style={{ padding: '1rem' }}>
+                            <span className={`badge ${req.status === 'Resolved' ? 'badge-emerald' : req.status === 'In Review' ? 'badge-violet' : 'badge-amber'}`}>
+                              {req.status}
+                            </span>
+                          </td>
+                          <td style={{ padding: '1rem', color: '#7c6f93', fontSize: '0.8rem' }}>
+                            {formatDate(req.createdAt)}
+                          </td>
+                          <td style={{ padding: '1rem', textAlign: 'right' }}>
+                            <select
+                              value={req.status}
+                              disabled={updatingStatusId === req._id}
+                              onChange={(e) => handleUpdateSupportStatus(req._id, e.target.value)}
+                              style={{
+                                padding: '0.4rem 0.65rem',
+                                borderRadius: '6px',
+                                border: '1px solid #ddd6fe',
+                                fontSize: '0.8rem',
+                                color: '#7c3aed',
+                                backgroundColor: '#f5f3ff',
+                                fontWeight: 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              <option value="Pending">Pending</option>
+                              <option value="In Review">In Review</option>
+                              <option value="Resolved">Resolved</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

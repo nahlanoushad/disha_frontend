@@ -18,6 +18,7 @@ import {
   Layers,
   RefreshCw
 } from 'lucide-react';
+import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 import studentApi from '../../services/studentApi.js';
 import AssessmentResultsView from './AssessmentResultsView.jsx';
 import AssessmentHistoryModal from './AssessmentHistoryModal.jsx';
@@ -26,8 +27,11 @@ const AptitudeAssessment = ({
   onNavigateToCourse = () => {},
   onNavigateToCollege = () => {},
   onComplete = () => {},
-  initialView = 'assessment'
+  initialView = 'assessment',
+  onRequireAuth = null
 }) => {
+  const { isAuthenticated: isStudentAuthenticated } = useStudentAuth();
+
   // Workflow step: 'loading' | 'intro' | 'question' | 'review' | 'submitting' | 'results' | 'empty'
   const [step, setStep] = useState('loading');
   const [questions, setQuestions] = useState([]);
@@ -48,11 +52,72 @@ const AptitudeAssessment = ({
     setStep('loading');
     setError(null);
     try {
-      const [qRes, latestRes, historyRes] = await Promise.allSettled([
-        studentApi.getAptitudeQuestions(),
-        studentApi.getLatestAptitudeAttempt(),
-        studentApi.getAptitudeAttempts()
-      ]);
+      // Check if user is authenticated and has a pending assessment from guest flow
+      const pendingAssessmentRaw = sessionStorage.getItem('disha_pending_assessment');
+      if (pendingAssessmentRaw && isStudentAuthenticated) {
+        try {
+          const pendingAnswers = JSON.parse(pendingAssessmentRaw);
+          if (Array.isArray(pendingAnswers) && pendingAnswers.length > 0) {
+            setStep('submitting');
+            // Fetch questions catalog in parallel for display context
+            const qRes = await studentApi.getAptitudeQuestions().catch(() => null);
+            if (qRes?.data?.questions) {
+              setQuestions(qRes.data.questions);
+            }
+            // Create attempt and submit pending answers
+            const attemptRes = await studentApi.createAptitudeAttempt({ forceNew: true });
+            const attemptId = attemptRes?.data?.attempt?._id;
+            if (attemptId) {
+              const submitRes = await studentApi.submitAptitudeAttempt(attemptId, {
+                answers: pendingAnswers
+              });
+              if (submitRes?.data?.attempt) {
+                // Clear pending answers only after successful backend submission
+                sessionStorage.removeItem('disha_pending_assessment');
+                setLatestAttempt(submitRes.data.attempt);
+                setActiveAttempt(null);
+                setStep('results');
+                if (typeof onComplete === 'function') {
+                  onComplete();
+                }
+                return;
+              }
+            }
+          }
+        } catch (submitErr) {
+          console.error('Failed to auto-submit pending assessment:', submitErr);
+          // Preserve answers in sessionStorage so student does not lose progress
+          setError('Could not auto-submit your completed assessment. Please click Try Again below.');
+          try {
+            const parsed = JSON.parse(pendingAssessmentRaw);
+            const restoredMap = {};
+            parsed.forEach((ans) => {
+              if (ans.selectedOptions && ans.selectedOptions.length > 0) {
+                restoredMap[ans.questionId] = ans.selectedOptions;
+              } else if (ans.selectedOption !== undefined) {
+                restoredMap[ans.questionId] = ans.selectedOption;
+              }
+            });
+            setAnswers(restoredMap);
+            setStep('review');
+            return;
+          } catch {
+            // fall through to normal loading
+          }
+        }
+      }
+
+      // Normal initialization: fetch questions (public) and student attempt records if authenticated
+      const promises = [studentApi.getAptitudeQuestions()];
+      if (isStudentAuthenticated) {
+        promises.push(studentApi.getLatestAptitudeAttempt());
+        promises.push(studentApi.getAptitudeAttempts());
+      }
+
+      const results = await Promise.allSettled(promises);
+      const qRes = results[0];
+      const latestRes = isStudentAuthenticated ? results[1] : null;
+      const historyRes = isStudentAuthenticated ? results[2] : null;
 
       let loadedQuestions = [];
       let isAvailable = true;
@@ -68,13 +133,13 @@ const AptitudeAssessment = ({
       setQuestions(loadedQuestions);
 
       let foundLatest = null;
-      if (latestRes.status === 'fulfilled' && latestRes.value?.data?.attempt) {
+      if (latestRes && latestRes.status === 'fulfilled' && latestRes.value?.data?.attempt) {
         foundLatest = latestRes.value.data.attempt;
         setLatestAttempt(foundLatest);
       }
 
       let inProgressAttempt = null;
-      if (historyRes.status === 'fulfilled' && historyRes.value?.data?.attempts) {
+      if (historyRes && historyRes.status === 'fulfilled' && historyRes.value?.data?.attempts) {
         setAttemptsHistory(historyRes.value.data.attempts);
         inProgressAttempt = historyRes.value.data.attempts.find(
           (a) => a.completionStatus === 'in_progress' && (a.assessmentType === 'career_discovery' || a.assessmentVersion === 'v2.0')
@@ -119,11 +184,11 @@ const AptitudeAssessment = ({
 
   useEffect(() => {
     initialize();
-  }, [initialView]);
+  }, [initialView, isStudentAuthenticated]);
 
-  // Auto-save draft answers to backend
+  // Auto-save draft answers to backend (authenticated only)
   const autoSaveDraft = async (updatedAnswers, currentStepNum) => {
-    if (!activeAttempt?._id) return;
+    if (!isStudentAuthenticated || !activeAttempt?._id) return;
     setSavingDraft(true);
     try {
       const formattedAnswers = Object.entries(updatedAnswers).map(([qId, val]) => {
@@ -151,6 +216,15 @@ const AptitudeAssessment = ({
 
   // Start fresh assessment
   const handleStartFresh = async () => {
+    if (!isStudentAuthenticated) {
+      // Guest mode: run purely in client state without backend attempt
+      setActiveAttempt(null);
+      setAnswers({});
+      setCurrentQuestionIndex(0);
+      setStep('question');
+      return;
+    }
+
     setStep('loading');
     try {
       const res = await studentApi.createAptitudeAttempt({ forceNew: true });
@@ -229,27 +303,48 @@ const AptitudeAssessment = ({
 
   // Final Submission
   const handleSubmitAssessment = async () => {
-    if (!activeAttempt?._id) return;
+    const formattedAnswers = Object.entries(answers).map(([qId, val]) => {
+      const q = questions.find((item) => String(item._id) === String(qId));
+      return {
+        questionId: qId,
+        questionText: q?.questionText || '',
+        section: q?.section || 'general',
+        category: q?.category || 'General',
+        selectedOption: Array.isArray(val) ? val[0] : val,
+        selectedOptions: Array.isArray(val) ? val : [val]
+      };
+    });
+
+    // If not authenticated, store only answers in sessionStorage and route to student login
+    if (!isStudentAuthenticated) {
+      try {
+        sessionStorage.setItem('disha_pending_assessment', JSON.stringify(formattedAnswers));
+      } catch (err) {
+        console.warn('Could not store pending assessment in sessionStorage:', err);
+      }
+      if (typeof onRequireAuth === 'function') {
+        onRequireAuth();
+      } else {
+        window.location.href = '/student/login';
+      }
+      return;
+    }
 
     setStep('submitting');
     try {
-      const formattedAnswers = Object.entries(answers).map(([qId, val]) => {
-        const q = questions.find((item) => String(item._id) === String(qId));
-        return {
-          questionId: qId,
-          questionText: q?.questionText || '',
-          section: q?.section || 'general',
-          category: q?.category || 'General',
-          selectedOption: Array.isArray(val) ? val[0] : val,
-          selectedOptions: Array.isArray(val) ? val : [val]
-        };
-      });
+      let attemptId = activeAttempt?._id;
+      if (!attemptId) {
+        const createRes = await studentApi.createAptitudeAttempt({ forceNew: true });
+        attemptId = createRes?.data?.attempt?._id;
+      }
+      if (!attemptId) throw new Error('Could not initialize assessment attempt.');
 
-      const res = await studentApi.submitAptitudeAttempt(activeAttempt._id, {
+      const res = await studentApi.submitAptitudeAttempt(attemptId, {
         answers: formattedAnswers
       });
 
       if (res?.data?.attempt) {
+        sessionStorage.removeItem('disha_pending_assessment');
         setLatestAttempt(res.data.attempt);
         setActiveAttempt(null);
         setStep('results');
@@ -546,10 +641,10 @@ const AptitudeAssessment = ({
   }
 
   // VIEW: QUESTION WORKFLOW
-  const currentQ = questions[currentQuestionIndex];
+  const currentQ = (questions && questions.length > 0 && questions[currentQuestionIndex]) ? questions[currentQuestionIndex] : {};
   const qId = currentQ?._id;
-  const currentSelection = answers[qId];
-  const progressPercent = Math.round(((currentQuestionIndex + 1) / questions.length) * 100);
+  const currentSelection = qId ? answers[qId] : undefined;
+  const progressPercent = questions.length > 0 ? Math.round(((currentQuestionIndex + 1) / questions.length) * 100) : 0;
 
   return (
     <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -558,16 +653,25 @@ const AptitudeAssessment = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span className="badge badge-blue" style={{ fontSize: '0.74rem' }}>
-              {currentQ.category || currentQ.section}
+              {currentQ.category || currentQ.section || 'Career Discovery'}
             </span>
             <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>
-              Question {currentQuestionIndex + 1} of {questions.length}
+              Question {questions.length > 0 ? currentQuestionIndex + 1 : 0} of {questions.length}
             </span>
           </div>
 
-          <span style={{ fontSize: '0.76rem', color: savingDraft ? '#d97706' : '#15803d', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-            {savingDraft ? <RefreshCw size={12} className="spinner" /> : <CheckCircle2 size={13} />}
-            {savingDraft ? 'Saving draft...' : 'Progress saved'}
+          <span style={{ fontSize: '0.76rem', color: isStudentAuthenticated ? (savingDraft ? '#d97706' : '#15803d') : '#64748b', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+            {isStudentAuthenticated ? (
+              <>
+                {savingDraft ? <RefreshCw size={12} className="spinner" /> : <CheckCircle2 size={13} />}
+                {savingDraft ? 'Saving draft...' : 'Progress saved'}
+              </>
+            ) : (
+              <>
+                <CheckCircle2 size={13} color="#3b82f6" />
+                <span>Guest Assessment</span>
+              </>
+            )}
           </span>
         </div>
 
@@ -747,7 +851,9 @@ const AptitudeAssessment = ({
                 Ready to Discover Your Degrees?
               </h3>
               <p style={{ fontSize: '0.86rem', color: '#64748b', lineHeight: 1.5 }}>
-                You have answered all {questions.length} questions. Submitting will analyze your subject strengths and match real undergraduate degree programs.
+                {isStudentAuthenticated
+                  ? `You have answered all ${questions.length} questions. Submitting will analyze your subject strengths and match real undergraduate degree programs.`
+                  : `You have completed all ${questions.length} assessment questions! Sign in to generate and view your personalized higher education recommendations.`}
               </p>
             </div>
 
@@ -764,7 +870,7 @@ const AptitudeAssessment = ({
                 className="btn-primary"
                 style={{ flex: 1, fontSize: '0.85rem', fontWeight: 700, padding: '0.7rem' }}
               >
-                Generate Recommendations
+                {isStudentAuthenticated ? 'Generate Recommendations' : 'Sign In to View Results'}
               </button>
             </div>
           </div>

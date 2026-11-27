@@ -334,6 +334,44 @@ export const studentApi = {
     return studentRequest(`/student/aptitude/attempts/${id}/retry-ai`, {
       method: 'POST'
     });
+  },
+
+  // ─── Support Requests ───────────────────────────────────────────────────────
+
+  /**
+   * Submit a support request (student authenticated).
+   * Student identity comes from the JWT — never send studentId from client.
+   */
+  async submitSupportRequest(data) {
+    return studentRequest('/support', {
+      method: 'POST',
+      body: JSON.stringify({
+        title:       data.title,
+        description: data.description
+      })
+    });
+  },
+
+  // ─── Password Reset ─────────────────────────────────────────────────────────
+
+  /**
+   * Request password reset link
+   */
+  async forgotPassword(email) {
+    return studentRequest('/student/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+
+  /**
+   * Reset password using token
+   */
+  async resetPassword(token, password) {
+    return studentRequest('/student/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password })
+    });
   }
 };
 

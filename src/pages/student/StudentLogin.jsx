@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { GraduationCap, ArrowRight, Mail, Lock, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { GraduationCap, ArrowRight, Mail, Lock, ShieldCheck, ArrowLeft, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 
-const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
+const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic, onNavigateToForgotPassword }) => {
   const { login } = useStudentAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const hasPendingAssessment = typeof window !== 'undefined' && !!sessionStorage.getItem('disha_pending_assessment');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -110,6 +113,32 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
             </p>
           </div>
 
+          {hasPendingAssessment && (
+            <div
+              style={{
+                backgroundColor: '#f5f3ff',
+                border: '1.5px solid #ddd6fe',
+                borderRadius: '12px',
+                padding: '0.85rem 1rem',
+                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.75rem',
+                color: '#581c87',
+                fontSize: '0.86rem',
+                lineHeight: 1.45
+              }}
+            >
+              <Sparkles size={18} color="#7c3aed" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div>
+                <strong style={{ color: '#4c1d95', display: 'block', fontWeight: 700, marginBottom: '2px' }}>
+                  Assessment Answers Saved!
+                </strong>
+                Please sign in to unlock and view your personalized career recommendations.
+              </div>
+            </div>
+          )}
+
           {error && (
             <div
               style={{
@@ -161,15 +190,59 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
                   style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
                 />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   name="password"
                   required
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
                   className="form-input"
-                  style={{ paddingLeft: '2.75rem' }}
+                  style={{ paddingLeft: '2.75rem', paddingRight: '2.75rem' }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: '0.85rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#94a3b8',
+                    padding: '0.25rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  onMouseOver={(e) => (e.currentTarget.style.color = '#1d4ed8')}
+                  onMouseOut={(e) => (e.currentTarget.style.color = '#94a3b8')}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+
+              {/* Forgot Password Link aligned to right */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={onNavigateToForgotPassword}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#1d4ed8',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: 0
+                  }}
+                  onMouseOver={(e) => (e.target.style.textDecoration = 'underline')}
+                  onMouseOut={(e) => (e.target.style.textDecoration = 'none')}
+                >
+                  Forgot Password?
+                </button>
               </div>
             </div>
 

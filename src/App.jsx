@@ -7,7 +7,11 @@ import StudentLogin from './pages/student/StudentLogin.jsx';
 import StudentRegister from './pages/student/StudentRegister.jsx';
 import StudentDashboard from './pages/student/StudentDashboard.jsx';
 import LocationOnboarding from './pages/student/LocationOnboarding.jsx';
+import ForgotPassword from './pages/student/ForgotPassword.jsx';
+import ResetPassword from './pages/student/ResetPassword.jsx';
 import PublicHomePage from './pages/PublicHomePage.jsx';
+import PublicCoursesPage from './pages/PublicCoursesPage.jsx';
+import PublicCareerDiscoveryPage from './pages/PublicCareerDiscoveryPage.jsx';
 import {
   GraduationCap,
   ShieldCheck,
@@ -417,6 +421,12 @@ const AppContent = () => {
       if (rawPath === '/student' || rawPath.startsWith('/student/')) {
         return rawPath;
       }
+      if (rawPath === '/courses' || rawPath.startsWith('/courses/')) {
+        return '/courses';
+      }
+      if (rawPath === '/career-discovery' || rawPath === '/aptitude' || rawPath.startsWith('/career-discovery/')) {
+        return '/career-discovery';
+      }
       if (rawPath === '/home') {
         return '/';
       }
@@ -453,6 +463,15 @@ const AppContent = () => {
     setCurrentPath(toPath.toLowerCase().replace(/\/$/, '') || '/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // When student authenticates and has a pending assessment, route directly to career discovery
+  useEffect(() => {
+    if (isStudentAuthenticated && sessionStorage.getItem('disha_pending_assessment')) {
+      if (currentPath === '/student/login' || currentPath === '/student/register') {
+        navigate('/career-discovery');
+      }
+    }
+  }, [isStudentAuthenticated, currentPath]);
 
   if (isAdminLoading || isStudentLoading) {
     return (
@@ -527,10 +546,23 @@ const AppContent = () => {
   }
 
   /* =======================================================
-     2. STUDENT ROUTES: /student, /student/login, /student/register
+     2. STUDENT ROUTES: /student, /student/login, /student/register, /student/forgot-password, /student/reset-password
      ======================================================= */
   if (currentPath === '/student/login') {
     if (isStudentAuthenticated) {
+      if (sessionStorage.getItem('disha_pending_assessment')) {
+        return (
+          <PublicCareerDiscoveryPage
+            onNavigateToPublic={() => navigate('/')}
+            onNavigateToCourses={() => navigate('/courses')}
+            onNavigateToLogin={() => navigate('/student/login')}
+            onNavigateToRegister={() => navigate('/student/register')}
+            onGoToDashboard={() => navigate('/student')}
+            isStudentAuthenticated={isStudentAuthenticated}
+            isAdminAuthenticated={isAdminAuthenticated}
+          />
+        );
+      }
       if (!student?.locationSetupCompleted) {
         return <LocationOnboarding onComplete={() => refreshProfile()} />;
       }
@@ -544,12 +576,44 @@ const AppContent = () => {
       <StudentLogin
         onNavigateToRegister={() => navigate('/student/register')}
         onNavigateToPublic={() => navigate('/')}
+        onNavigateToForgotPassword={() => navigate('/student/forgot-password')}
+      />
+    );
+  }
+
+  if (currentPath === '/student/forgot-password') {
+    return (
+      <ForgotPassword
+        onNavigateToLogin={() => navigate('/student/login')}
+        onNavigateToPublic={() => navigate('/')}
+      />
+    );
+  }
+
+  if (currentPath === '/student/reset-password' || currentPath.startsWith('/student/reset-password/')) {
+    return (
+      <ResetPassword
+        onNavigateToLogin={() => navigate('/student/login')}
+        onNavigateToForgotPassword={() => navigate('/student/forgot-password')}
       />
     );
   }
 
   if (currentPath === '/student/register') {
     if (isStudentAuthenticated) {
+      if (sessionStorage.getItem('disha_pending_assessment')) {
+        return (
+          <PublicCareerDiscoveryPage
+            onNavigateToPublic={() => navigate('/')}
+            onNavigateToCourses={() => navigate('/courses')}
+            onNavigateToLogin={() => navigate('/student/login')}
+            onNavigateToRegister={() => navigate('/student/register')}
+            onGoToDashboard={() => navigate('/student')}
+            isStudentAuthenticated={isStudentAuthenticated}
+            isAdminAuthenticated={isAdminAuthenticated}
+          />
+        );
+      }
       if (!student?.locationSetupCompleted) {
         return <LocationOnboarding onComplete={() => refreshProfile()} />;
       }
@@ -582,16 +646,54 @@ const AppContent = () => {
       <StudentLogin
         onNavigateToRegister={() => navigate('/student/register')}
         onNavigateToPublic={() => navigate('/')}
+        onNavigateToForgotPassword={() => navigate('/student/forgot-password')}
       />
     );
   }
 
   /* =======================================================
-     3. PUBLIC HOMEPAGE: / and /home (DEFAULT)
+     3. PUBLIC COURSES ROUTE: /courses
+     ======================================================= */
+  if (currentPath === '/courses' || currentPath.startsWith('/courses/')) {
+    return (
+      <PublicCoursesPage
+        onNavigateToPublic={() => navigate('/')}
+        onNavigateToCareerDiscovery={() => navigate('/career-discovery')}
+        onNavigateToLogin={() => navigate('/student/login')}
+        onNavigateToRegister={() => navigate('/student/register')}
+        onGoToDashboard={() => navigate('/student')}
+        onGoToAdmin={() => navigate('/admin')}
+        isStudentAuthenticated={isStudentAuthenticated}
+        isAdminAuthenticated={isAdminAuthenticated}
+      />
+    );
+  }
+
+  /* =======================================================
+     4. PUBLIC CAREER DISCOVERY ROUTE: /career-discovery & /aptitude
+     ======================================================= */
+  if (currentPath === '/career-discovery' || currentPath === '/aptitude' || currentPath.startsWith('/career-discovery/')) {
+    return (
+      <PublicCareerDiscoveryPage
+        onNavigateToPublic={() => navigate('/')}
+        onNavigateToCourses={() => navigate('/courses')}
+        onNavigateToLogin={() => navigate('/student/login')}
+        onNavigateToRegister={() => navigate('/student/register')}
+        onGoToDashboard={() => navigate('/student')}
+        isStudentAuthenticated={isStudentAuthenticated}
+        isAdminAuthenticated={isAdminAuthenticated}
+      />
+    );
+  }
+
+  /* =======================================================
+     5. PUBLIC HOMEPAGE: / and /home (DEFAULT)
      ======================================================= */
   return (
     <PublicHomePage
       onGoToAdmin={() => navigate('/admin')}
+      onGoToCourses={() => navigate('/courses')}
+      onGoToAptitude={() => navigate('/career-discovery')}
       onGoToStudentLogin={() => {
         if (isStudentAuthenticated) {
           navigate('/student');

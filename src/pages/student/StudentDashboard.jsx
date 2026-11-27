@@ -21,7 +21,8 @@ import {
   Clock,
   MapPin,
   CheckCircle2,
-  ExternalLink
+  ExternalLink,
+  LifeBuoy
 } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 import StudentProfile from './StudentProfile.jsx';
@@ -34,6 +35,7 @@ import AptitudeAssessment from '../../components/student/AptitudeAssessment.jsx'
 import CourseDetailsModal from '../../components/student/CourseDetailsModal.jsx';
 import CollegeDetailsModal from '../../components/student/CollegeDetailsModal.jsx';
 import LocationChangeModal from '../../components/student/LocationChangeModal.jsx';
+import SupportForm from '../../components/student/SupportForm.jsx';
 import studentApi from '../../services/studentApi.js';
 
 const StudentDashboard = ({ onNavigateToPublic }) => {
@@ -260,7 +262,8 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
     },
     { id: 'exam-calendar', label: 'Exam Calendar', icon: Calendar },
     { id: 'recommendations', label: 'My Recommendations', icon: TrendingUp },
-    { id: 'profile', label: 'Academic Profile', icon: User }
+    { id: 'profile', label: 'Academic Profile', icon: User },
+    { id: 'support', label: 'Support', icon: LifeBuoy }
   ];
 
   const isSecondaryActive = secondaryNavItems.some((item) => item.id === activeTab);
@@ -1643,6 +1646,14 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
           {/* TAB 9: STUDENT ACADEMIC PROFILE */}
           {activeTab === 'profile' && (
             <StudentProfile />
+          )}
+
+          {/* Support Tab */}
+          {activeTab === 'support' && (
+            <SupportForm
+              student={student}
+              onBack={() => setActiveTab('overview')}
+            />
           )}
 
         </div>

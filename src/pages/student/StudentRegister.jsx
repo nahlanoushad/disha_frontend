@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GraduationCap, ArrowRight, User, Mail, Lock, Phone, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, ArrowRight, User, Mail, Lock, Phone, ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 
 const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
@@ -13,6 +13,8 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+
+  const hasPendingAssessment = typeof window !== 'undefined' && !!sessionStorage.getItem('disha_pending_assessment');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -120,6 +122,32 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
               Start your higher education journey after Plus Two
             </p>
           </div>
+
+          {hasPendingAssessment && (
+            <div
+              style={{
+                backgroundColor: '#f5f3ff',
+                border: '1.5px solid #ddd6fe',
+                borderRadius: '12px',
+                padding: '0.85rem 1rem',
+                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.75rem',
+                color: '#581c87',
+                fontSize: '0.86rem',
+                lineHeight: 1.45
+              }}
+            >
+              <Sparkles size={18} color="#7c3aed" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div>
+                <strong style={{ color: '#4c1d95', display: 'block', fontWeight: 700, marginBottom: '2px' }}>
+                  Assessment Answers Saved!
+                </strong>
+                Create your student account to unlock your career guidance and recommendations.
+              </div>
+            </div>
+          )}
 
           {error && (
             <div
