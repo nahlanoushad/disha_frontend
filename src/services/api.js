@@ -62,6 +62,47 @@ export const api = {
   },
 
   /**
+   * Get colleges with optional search, type filter, sorting, and pagination
+   */
+  async getColleges(params = {}) {
+    // format=envelope makes the API return { data: { colleges }, pagination }
+    const query = new URLSearchParams({ format: 'envelope' });
+    if (params.search) query.append('search', params.search);
+    if (params.type && params.type !== 'all') query.append('type', params.type);
+    if (params.sort) query.append('sort', params.sort);
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    return request(`/colleges?${query.toString()}`);
+  },
+
+  /**
+   * Create a college
+   */
+  async createCollege(data) {
+    return request('/colleges', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Update a college
+   */
+  async updateCollege(id, data) {
+    return request(`/colleges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Delete a college
+   */
+  async deleteCollege(id) {
+    return request(`/colleges/${id}`, { method: 'DELETE' });
+  },
+
+  /**
    * Get all categories with optional search, filtering, and pagination
    */
   async getCategories(params = {}) {

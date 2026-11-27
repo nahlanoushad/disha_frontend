@@ -21,32 +21,7 @@ import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 import studentApi from '../../services/studentApi.js';
 import CollegeDetailsModal from './CollegeDetailsModal.jsx';
 import LocationChangeModal from './LocationChangeModal.jsx';
-
-const KERALA_DISTRICTS = [
-  'Thiruvananthapuram',
-  'Kollam',
-  'Pathanamthitta',
-  'Alappuzha',
-  'Kottayam',
-  'Idukki',
-  'Ernakulam',
-  'Thrissur',
-  'Palakkad',
-  'Malappuram',
-  'Kozhikode',
-  'Wayanad',
-  'Kannur',
-  'Kasaragod'
-];
-
-const COLLEGE_TYPES = [
-  'Government',
-  'Aided / Autonomous',
-  'Govt. Controlled Self-Financing',
-  'Institute of National Importance',
-  'State University',
-  'Private'
-];
+import { KERALA_DISTRICTS, COLLEGE_TYPES } from '../../utils/collegeOptions.js';
 
 const POPULAR_COURSES = [
   'B.Tech Computer Science and Engineering',

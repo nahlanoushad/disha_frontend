@@ -16,7 +16,6 @@ import {
   Sparkles,
   ChevronRight,
   TrendingUp,
-  MapPin,
   Layers,
   ArrowUpRight,
   ShieldCheck,
@@ -25,6 +24,7 @@ import {
   Bell
 } from 'lucide-react';
 import CategoriesTab from '../components/CategoriesTab.jsx';
+import CollegesTab from '../components/CollegesTab.jsx';
 import CoursesTab from '../components/CoursesTab.jsx';
 import EntranceExamsTab from '../components/EntranceExamsTab.jsx';
 import StudentsTab from '../components/StudentsTab.jsx';
@@ -93,15 +93,6 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
     const interval = setInterval(checkBackendHealth, 30000);
     return () => clearInterval(interval);
   }, []);
-
-  // Sample data for Colleges
-  const collegesList = [
-    { id: 1, name: 'College of Engineering Trivandrum (CET)', location: 'Thiruvananthapuram, Kerala', type: 'Government', naac: 'A++', rank: '#1 State' },
-    { id: 2, name: 'Government Medical College (GMC)', location: 'Kozhikode, Kerala', type: 'Government Medical', naac: 'A+', rank: '#2 State' },
-    { id: 3, name: 'National Institute of Technology (NIT)', location: 'Calicut, Kerala', type: 'Institute of National Importance', naac: 'A++', rank: '#23 NIRF' },
-    { id: 4, name: 'Model Engineering College (MEC)', location: 'Kochi, Kerala', type: 'Govt. Controlled Self-Financing', naac: 'A', rank: '#4 State' },
-    { id: 5, name: 'St. Teresa\'s College (Autonomous)', location: 'Ernakulam, Kerala', type: 'Arts & Science', naac: 'A++', rank: '#41 NIRF' }
-  ];
 
   // Sample data for Inquiries
   const recentInquiries = [
@@ -760,59 +751,7 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
 
           {/* TAB 2: COLLEGES */}
           {activeTab === 'colleges' && (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Higher Education Institutions</h2>
-                  <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Verified government, autonomous, and private partner colleges</p>
-                </div>
-                <button className="btn-primary" style={{ fontSize: '0.85rem', padding: '0.6rem 1rem' }}>
-                  + Add New College
-                </button>
-              </div>
-
-              <div style={{ display: 'grid', gap: '1rem' }}>
-                {collegesList.map((college) => (
-                  <div key={college.id} className="glass-panel glass-panel-hover" style={{
-                    padding: '1.25rem 1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                      <div style={{
-                        width: '46px',
-                        height: '46px',
-                        borderRadius: '12px',
-                        backgroundColor: '#f5f3ff',
-                        border: '1px solid #ddd6fe',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#7c3aed'
-                      }}>
-                        <Building2 size={24} />
-                      </div>
-                      <div>
-                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.2rem' }}>{college.name}</h4>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.78rem', color: '#7c6f93' }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                            <MapPin size={13} /> {college.location}
-                          </span>
-                          <span>•</span>
-                          <span>{college.type}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span className="badge badge-violet">NAAC: {college.naac}</span>
-                      <span className="badge badge-emerald">{college.rank}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <CollegesTab />
           )}
 
           {/* TAB 3: CATEGORIES */}
