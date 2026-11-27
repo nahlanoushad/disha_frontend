@@ -18,64 +18,102 @@ export async function initializeFCM() {
     return fcmInitializationPromise;
 }
 
+/**
+ * Tell the server this browser's student has logged out. The device stays
+ * registered for announcements but stops receiving personal messages.
+ * Pass the auth token explicitly: it is removed from storage right after logout
+ * starts. Also resets initialization so the next login re-registers the device.
+ */
+export async function unregisterFCMDevice(authToken) {
+    fcmInitializationPromise = null;
+
+    if (!authToken) {
+        return;
+    }
+
+    try {
+        const { getInstallations, getId } = await import("firebase/installations");
+        const fid = await getId(getInstallations());
+
+        if (fid) {
+            await studentApi.deactivateDevice({ fid }, authToken);
+        }
+    } catch (err) {
+        // Best effort: logout must never fail because of notifications
+        console.debug("FCM device logout skipped:", err?.message);
+    }
+}
+
+/**
+ * Asks for notification permission and returns this browser's push registration
+ * ({ fcmToken, fid, platform }), or null if push is unsupported or not allowed.
+ * Throws if Firebase rejects the request.
+ */
+export async function getDeviceRegistration() {
+    const supported = await isSupported();
+
+    if (!supported) {
+        console.log("FCM is not supported in this browser.");
+        return null;
+    }
+
+    if (Notification.permission !== "granted") {
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            console.log("Notification permission denied.");
+            return null;
+        }
+    }
+
+    const serviceWorkerRegistration =
+        await navigator.serviceWorker.register(
+            "/firebase-messaging-sw.js"
+        );
+
+    // Ensure service worker is fully activated and ready
+    await navigator.serviceWorker.ready;
+
+    // Obtain the real FCM delivery registration token
+    const currentToken = await getToken(messaging, {
+        vapidKey: VAPID_KEY,
+        serviceWorkerRegistration
+    });
+
+    if (!currentToken) {
+        console.warn("No registration token available. Request permission to generate one.");
+        return null;
+    }
+
+    // Optionally retrieve the installation identifier (FID) as a separate field
+    let installationId = null;
+    try {
+        const { getInstallations, getId } = await import("firebase/installations");
+        installationId = await getId(getInstallations());
+    } catch (fidErr) {
+        console.debug("FID retrieval skipped/unavailable:", fidErr?.message);
+    }
+
+    return {
+        fcmToken: currentToken,
+        fid: installationId || undefined,
+        platform: "web"
+    };
+}
+
 async function initializeFCMInternal() {
     try {
-        const supported = await isSupported();
+        const registration = await getDeviceRegistration();
 
-        if (!supported) {
-            console.log("FCM is not supported in this browser.");
+        if (!registration) {
             return;
         }
 
-        if (Notification.permission !== "granted") {
-            const permission = await Notification.requestPermission();
-
-            if (permission !== "granted") {
-                console.log("Notification permission denied.");
-                return;
-            }
-        }
-
-        const serviceWorkerRegistration =
-            await navigator.serviceWorker.register(
-                "/firebase-messaging-sw.js"
-            );
-
-        console.log("Service worker registered:", serviceWorkerRegistration);
-
-        // Ensure service worker is fully activated and ready
-        await navigator.serviceWorker.ready;
-
-        // Obtain the real FCM delivery registration token
-        const currentToken = await getToken(messaging, {
-            vapidKey: VAPID_KEY,
-            serviceWorkerRegistration
-        });
-
-        if (currentToken) {
-            console.log("FCM registration token obtained successfully.");
-
-            // Optionally retrieve the installation identifier (FID) as a separate field
-            let installationId = null;
-            try {
-                const { getInstallations, getId } = await import("firebase/installations");
-                installationId = await getId(getInstallations());
-            } catch (fidErr) {
-                console.debug("FID retrieval skipped/unavailable:", fidErr?.message);
-            }
-
-            try {
-                await studentApi.registerDevice({
-                    fcmToken: currentToken,
-                    fid: installationId || undefined,
-                    platform: "web"
-                });
-                console.log("Successfully registered device with FCM token to Student profile.");
-            } catch (err) {
-                console.error("Failed to link FCM token to Student profile:", err);
-            }
-        } else {
-            console.warn("No registration token available. Request permission to generate one.");
+        try {
+            await studentApi.registerDevice(registration);
+            console.log("Successfully registered device with FCM token to Student profile.");
+        } catch (err) {
+            console.error("Failed to link FCM token to Student profile:", err);
         }
 
         // Foreground Message Handler

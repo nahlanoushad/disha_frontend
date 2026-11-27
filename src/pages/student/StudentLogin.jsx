@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { GraduationCap, ArrowRight, Mail, Lock, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
+import OtpVerification from '../../components/student/OtpVerification.jsx';
 
 const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
   const { login } = useStudentAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [verifyEmail, setVerifyEmail] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -20,11 +22,19 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
     try {
       await login(formData.email, formData.password);
     } catch (err) {
-      setError(err.message || 'Invalid email or password');
+      if (err.data?.code === 'EMAIL_NOT_VERIFIED') {
+        setVerifyEmail(formData.email.trim().toLowerCase());
+      } else {
+        setError(err.message || 'Invalid email or password');
+      }
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (verifyEmail) {
+    return <OtpVerification email={verifyEmail} sendCodeOnOpen onBack={() => setVerifyEmail(null)} />;
+  }
 
   return (
     <div

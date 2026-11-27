@@ -45,6 +45,26 @@ export const studentApi = {
   },
 
   /**
+   * Confirm the emailed code. Also sends this browser's FCM registration.
+   */
+  async verifyOtp(data) {
+    return studentRequest('/student/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Email a new verification code
+   */
+  async resendOtp(email) {
+    return studentRequest('/student/auth/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+
+  /**
    * Login Student
    */
   async login(email, password) {
@@ -87,10 +107,11 @@ export const studentApi = {
   /**
    * Deactivate Firebase Installation ID
    */
-  async deactivateDevice(data) {
+  async deactivateDevice(data, token) {
     return studentRequest('/student/notifications/register-device', {
       method: 'DELETE',
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
+      token
     });
   },
 

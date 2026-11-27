@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { studentApi } from '../services/studentApi.js';
+import { unregisterFCMDevice } from '../notifications/fcm.js';
 
 const StudentAuthContext = createContext(null);
 
@@ -58,14 +59,27 @@ export const StudentAuthProvider = ({ children }) => {
     setAuthError(null);
     try {
       const response = await studentApi.register(data);
-      return response.data.student;
+      return response.data; // { email, verificationRequired }
     } catch (err) {
       setAuthError(err.message);
       throw err;
     }
   };
 
+  // Confirms the emailed code and signs the student in
+  const verifyOtp = async (email, otp, device) => {
+    setAuthError(null);
+    const response = await studentApi.verifyOtp({ email, otp, ...(device || {}) });
+
+    localStorage.setItem('disha_student_token', response.token);
+    setToken(response.token);
+    setStudent(response.data.student);
+    return response.data.student;
+  };
+
   const logout = () => {
+    // Update this browser's push registration before the token is discarded (fire-and-forget)
+    unregisterFCMDevice(localStorage.getItem('disha_student_token'));
     localStorage.removeItem('disha_student_token');
     setToken(null);
     setStudent(null);
@@ -96,6 +110,7 @@ export const StudentAuthProvider = ({ children }) => {
     setAuthError,
     login,
     register,
+    verifyOtp,
     logout,
     refreshProfile
   };

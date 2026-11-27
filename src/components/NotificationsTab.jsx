@@ -1,10 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Bell,
   Send,
   CheckCircle2,
   AlertCircle,
-  Clock,
   Search,
   Filter,
   Eye,
@@ -14,109 +13,49 @@ import {
   ChevronRight,
   Calendar,
   Users,
-  Tag
+  Tag,
+  Smartphone
 } from 'lucide-react';
+import { api } from '../services/api.js';
 
-/* =========================================================
-   INITIAL SAMPLE NOTIFICATIONS DATA
-   Realistic notifications tailored for DISHA Higher Education
-   ========================================================= */
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: 'NOTIF-101',
-    title: 'KEAM 2026 Phase 1 Option Registration Opened',
-    message: 'The Commissioner for Entrance Examinations (CEE) has officially enabled the online option registration window for Engineering, Architecture & Pharmacy admissions.',
-    category: 'Entrance Exams',
-    targetAudience: 'Engineering Aspirants',
-    audienceType: 'Segment',
-    date: '2026-11-10T09:30:00Z',
-    status: 'Sent',
-    readStatus: 'Read',
-    priority: 'High',
-    deliveredCount: 1420
-  },
-  {
-    id: 'NOTIF-102',
-    title: 'NEET UG 2026 Information Bulletin & Syllabus Released',
-    message: 'National Testing Agency has released the updated syllabus, revised exam scheme, and eligibility criteria for medical admissions.',
-    category: 'Medical Admissions',
-    targetAudience: 'Medical Aspirants',
-    audienceType: 'Segment',
-    date: '2026-11-09T14:15:00Z',
-    status: 'Sent',
-    readStatus: 'Read',
-    priority: 'High',
-    deliveredCount: 1180
-  },
-  {
-    id: 'NOTIF-103',
-    title: 'AI-Powered Career Aptitude Assessment Now Live',
-    message: 'Students can now take the comprehensive 25-question DISHA psychometric aptitude test to discover top 5 matching academic disciplines.',
-    category: 'Guidance & Counseling',
-    targetAudience: 'All Students',
-    audienceType: 'All',
-    date: '2026-11-08T11:00:00Z',
-    status: 'Sent',
-    readStatus: 'Read',
-    priority: 'Normal',
-    deliveredCount: 3420
-  },
-  {
-    id: 'NOTIF-104',
-    title: 'Higher Secondary Model Examination Timetable Published',
-    message: 'Directorate of General Education (DHSE) has released the time table for Plus Two model practicals and theory examinations.',
-    category: 'Academic Alert',
-    targetAudience: 'Plus Two Students',
-    audienceType: 'Segment',
-    date: '2026-11-07T16:45:00Z',
-    status: 'Sent',
-    readStatus: 'Unread',
-    priority: 'Normal',
-    deliveredCount: 2210
-  },
-  {
-    id: 'NOTIF-105',
-    title: 'Post-Matric & Central Sector Scholarship Verification Deadline',
-    message: 'Reminder for all higher education scholarship applicants to complete institutional e-KYC and bank seeding verification before November 20.',
-    category: 'Scholarships',
-    targetAudience: 'All Students',
-    audienceType: 'All',
-    date: '2026-11-06T10:20:00Z',
-    status: 'Sent',
-    readStatus: 'Unread',
-    priority: 'High',
-    deliveredCount: 3420
-  },
-  {
-    id: 'NOTIF-106',
-    title: 'Autonomous Colleges Seat Matrix & Cutoffs Updated',
-    message: 'Seat availability, category-wise NAAC ratings, and historic last-rank cutoffs for premier arts & science colleges have been updated in DISHA.',
-    category: 'College Catalog',
-    targetAudience: 'Arts & Science Aspirants',
-    audienceType: 'Segment',
-    date: '2026-11-05T08:00:00Z',
-    status: 'Sent',
-    readStatus: 'Read',
-    priority: 'Normal',
-    deliveredCount: 890
-  },
-  {
-    id: 'NOTIF-107',
-    title: 'Live Guidance Webinar: Navigating CUET 2027 Admissions',
-    message: 'Join premier academicians and counseling experts this Saturday at 6:00 PM for an interactive breakdown of central university entrance tests.',
-    category: 'Guidance & Counseling',
-    targetAudience: 'All Students',
-    audienceType: 'All',
-    date: '2026-11-04T12:30:00Z',
-    status: 'Sent',
-    readStatus: 'Unread',
-    priority: 'Low',
-    deliveredCount: 3420
-  }
-];
+const STATUS_META = {
+  sent: { label: 'Delivered', badge: 'badge-emerald' },
+  partial: { label: 'Partially delivered', badge: 'badge-amber' },
+  failed: { label: 'Failed', badge: 'badge-rose' },
+  no_devices: { label: 'No devices', badge: 'badge-amber' }
+};
+
+const AUDIENCE_LABELS = {
+  all: 'All devices',
+  logged_in: 'Logged-in students',
+  logged_out: 'Logged-out devices'
+};
+
+const EMPTY_AUDIENCE = {
+  all: { students: 0, devices: 0 },
+  logged_in: { students: 0, devices: 0 },
+  logged_out: { students: 0, devices: 0 }
+};
+
+// Map a NotificationLog document from the API to a table row
+const toRow = (n) => ({
+  id: n._id,
+  displayId: `NOTIF-${String(n._id).slice(-6).toUpperCase()}`,
+  title: n.title,
+  message: n.message,
+  category: n.category || 'General',
+  targetAudience: AUDIENCE_LABELS[n.audience] || AUDIENCE_LABELS.all,
+  date: n.createdAt,
+  status: n.status,
+  deviceCount: n.deviceCount || 0,
+  successCount: n.successCount || 0
+});
 
 const NotificationsTab = () => {
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState([]);
+  const [audience, setAudience] = useState(EMPTY_AUDIENCE);
+  const [pushConfigured, setPushConfigured] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -137,7 +76,7 @@ const NotificationsTab = () => {
     title: '',
     message: '',
     category: 'Entrance Exams',
-    targetAudience: 'All Students',
+    targetAudience: 'all',
     actionUrl: ''
   };
   const [formData, setFormData] = useState(initialFormState);
@@ -150,6 +89,23 @@ const NotificationsTab = () => {
       setFeedback({ type: null, message: '' });
     }, 4500);
   };
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await api.getNotifications();
+      setNotifications((res.data?.notifications || []).map(toRow));
+      setAudience(res.data?.audience || EMPTY_AUDIENCE);
+      setPushConfigured(res.data?.pushConfigured !== false);
+    } catch (err) {
+      showFeedback('error', err.message || 'Failed to load notifications.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
 
   // Date formatter matching StudentsTab convention
   const formatDateTime = (dateString) => {
@@ -168,10 +124,9 @@ const NotificationsTab = () => {
   // Summary Metrics
   const summaryMetrics = useMemo(() => {
     const total = notifications.length;
-    const sent = notifications.filter(n => n.status === 'Sent').length;
-    const unread = notifications.filter(n => n.readStatus === 'Unread').length;
-    return { total, sent, unread };
-  }, [notifications]);
+    const sent = notifications.filter(n => n.status === 'sent' || n.status === 'partial').length;
+    return { total, sent, devices: audience.all.devices };
+  }, [notifications, audience]);
 
   // Categories list for filter
   const categoriesList = useMemo(() => {
@@ -195,8 +150,8 @@ const NotificationsTab = () => {
 
       const matchesStatus =
         statusFilter === 'all' ||
-        (statusFilter === 'Sent' && item.status === 'Sent') ||
-        (statusFilter === 'Unread' && item.readStatus === 'Unread');
+        (statusFilter === 'delivered' && (item.status === 'sent' || item.status === 'partial')) ||
+        (statusFilter === 'failed' && (item.status === 'failed' || item.status === 'no_devices'));
 
       return matchesSearch && matchesCategory && matchesStatus;
     });
@@ -237,10 +192,15 @@ const NotificationsTab = () => {
     setSelectedNotification(null);
   };
 
-  const handleDeleteConfirm = () => {
-    if (selectedNotification) {
+  const handleDeleteConfirm = async () => {
+    if (!selectedNotification) return;
+    try {
+      await api.deleteNotification(selectedNotification.id);
       setNotifications(prev => prev.filter(n => n.id !== selectedNotification.id));
-      showFeedback('success', `Notification "${selectedNotification.title}" deleted successfully.`);
+      showFeedback('success', `Notification "${selectedNotification.title}" removed from history.`);
+    } catch (err) {
+      showFeedback('error', err.message || 'Failed to delete notification.');
+    } finally {
       handleCloseDeleteModal();
     }
   };
@@ -251,35 +211,38 @@ const NotificationsTab = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSendNotification = (e) => {
+  const handleSendNotification = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!formData.title.trim() || !formData.message.trim()) {
       showFeedback('error', 'Please provide both notification title and message.');
       return;
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      const newNotification = {
-        id: `NOTIF-${Date.now().toString().slice(-4)}`,
+    try {
+      const res = await api.sendNotification({
         title: formData.title.trim(),
         message: formData.message.trim(),
         category: formData.category,
-        targetAudience: 'All Students',
-        audienceType: 'All',
-        date: new Date().toISOString(),
-        status: 'Sent',
-        readStatus: 'Unread',
-        deliveredCount: 3420
-      };
-
-      setNotifications(prev => [newNotification, ...prev]);
+        audience: formData.targetAudience,
+        actionUrl: formData.actionUrl.trim()
+      });
+      const status = res.data?.notification?.status;
+      setPage(1);
+      await loadNotifications();
+      showFeedback(
+        status === 'failed' || status === 'no_devices' ? 'error' : 'success',
+        res.message || 'Notification sent.'
+      );
+      setFormData(initialFormState);
+    } catch (err) {
+      showFeedback('error', err.message || 'Failed to send notification.');
+    } finally {
+      // Close either way so the result banner is visible
       setIsSubmitting(false);
       setIsSendModalOpen(false);
-      setFormData(initialFormState);
-      setPage(1);
-      showFeedback('success', `Push notification "${newNotification.title}" broadcasted successfully!`);
-    }, 600);
+    }
   };
 
   return (
@@ -338,6 +301,28 @@ const NotificationsTab = () => {
           <span>Send Notification</span>
         </button>
       </div>
+
+      {!pushConfigured && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.6rem',
+            padding: '0.8rem 1.2rem',
+            borderRadius: '12px',
+            marginBottom: '1.5rem',
+            backgroundColor: '#fffbeb',
+            border: '1px solid #fde68a',
+            color: '#b45309',
+            fontSize: '0.85rem',
+            fontWeight: 500
+          }}
+        >
+          <AlertCircle size={18} />
+          <span>Push notifications are not configured on the server. Add the Firebase service-account key and restart the backend.</span>
+        </div>
+      )}
 
       {/* FEEDBACK BANNERS */}
       {feedback.type === 'success' && (
@@ -480,7 +465,7 @@ const NotificationsTab = () => {
               {summaryMetrics.sent}
             </div>
             <p style={{ fontSize: '0.74rem', color: '#059669', marginTop: '0.35rem', fontWeight: 600 }}>
-              100% Delivery completion
+              Reached at least one device
             </p>
           </div>
           <div
@@ -521,7 +506,7 @@ const NotificationsTab = () => {
                 letterSpacing: '0.04em'
               }}
             >
-              Unread Notifications
+              Active Devices
             </span>
             <div
               style={{
@@ -532,10 +517,10 @@ const NotificationsTab = () => {
                 lineHeight: 1.1
               }}
             >
-              {summaryMetrics.unread}
+              {summaryMetrics.devices}
             </div>
             <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginTop: '0.35rem' }}>
-              Pending student views
+              {audience.logged_in.devices} logged in · {audience.logged_out.devices} logged out
             </p>
           </div>
           <div
@@ -552,7 +537,7 @@ const NotificationsTab = () => {
               boxShadow: '0 4px 10px rgba(217, 119, 6, 0.12)'
             }}
           >
-            <Clock size={22} />
+            <Smartphone size={22} />
           </div>
         </div>
       </div>
@@ -676,8 +661,8 @@ const NotificationsTab = () => {
             }}
           >
             <option value="all">All Statuses</option>
-            <option value="Sent">Sent (Delivered)</option>
-            <option value="Unread">Unread by Students</option>
+            <option value="delivered">Delivered</option>
+            <option value="failed">Failed / No devices</option>
           </select>
         </div>
       </div>
@@ -695,7 +680,7 @@ const NotificationsTab = () => {
           <div style={{ padding: '3.5rem 2rem', textAlign: 'center', color: '#7c6f93' }}>
             <Bell size={42} style={{ margin: '0 auto 1rem', opacity: 0.4, color: '#7c3aed' }} />
             <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
-              No notifications found
+              {isLoading ? 'Loading notifications...' : 'No notifications found'}
             </h4>
             <p style={{ fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto' }}>
               {search || categoryFilter !== 'all' || statusFilter !== 'all'
@@ -749,10 +734,10 @@ const NotificationsTab = () => {
                             width: '8px',
                             height: '8px',
                             borderRadius: '50%',
-                            backgroundColor: item.readStatus === 'Unread' ? '#d97706' : '#7c3aed',
+                            backgroundColor: '#7c3aed',
                             flexShrink: 0
                           }}
-                          title={item.readStatus === 'Unread' ? 'Unread by student' : 'Delivered & Seen'}
+                          title="Broadcast"
                         />
                         <span style={{ fontSize: '0.88rem' }}>{item.title}</span>
                       </div>
@@ -808,18 +793,13 @@ const NotificationsTab = () => {
                     {/* Status Badge (8. DISHA Color System) */}
                     <td style={{ padding: '0.9rem 1rem', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                        <span
-                          className={`badge ${item.status === 'Sent' ? 'badge-emerald' : 'badge-amber'
-                            }`}
-                        >
+                        <span className={`badge ${(STATUS_META[item.status] || STATUS_META.failed).badge}`}>
                           <CheckCircle2 size={11} />
-                          {item.status}
+                          {(STATUS_META[item.status] || STATUS_META.failed).label}
                         </span>
-                        {item.readStatus === 'Unread' && (
-                          <span className="badge badge-amber" style={{ fontSize: '0.65rem' }}>
-                            Unread
-                          </span>
-                        )}
+                        <span style={{ fontSize: '0.68rem', color: '#7c6f93' }}>
+                          {item.successCount}/{item.deviceCount} devices
+                        </span>
                       </div>
                     </td>
 
@@ -1048,6 +1028,7 @@ const NotificationsTab = () => {
                   type="text"
                   name="title"
                   required
+                  maxLength={100}
                   placeholder="e.g. KEAM 2026 Phase 1 Counseling Schedule"
                   value={formData.title}
                   onChange={handleInputChange}
@@ -1072,6 +1053,7 @@ const NotificationsTab = () => {
                   name="message"
                   required
                   rows={4}
+                  maxLength={500}
                   placeholder="Write clear, concise notification content for students..."
                   value={formData.message}
                   onChange={handleInputChange}
@@ -1119,6 +1101,7 @@ const NotificationsTab = () => {
                     <option value="Academic Alert">Academic Alert</option>
                     <option value="Scholarships">Scholarships</option>
                     <option value="College Catalog">College Catalog</option>
+                    <option value="General">General</option>
                   </select>
                 </div>
 
@@ -1142,9 +1125,39 @@ const NotificationsTab = () => {
                     className="form-input"
                     style={{ padding: '0.7rem 0.9rem', fontSize: '0.85rem' }}
                   >
-                    <option value="All Students">All Students (3,420 Devices)</option>
+                    <option value="all">All devices ({audience.all.devices})</option>
+                    <option value="logged_in">Logged-in students ({audience.logged_in.devices})</option>
+                    <option value="logged_out">Logged-out devices ({audience.logged_out.devices})</option>
                   </select>
+                  {formData.targetAudience !== 'logged_in' && (
+                    <p style={{ fontSize: '0.72rem', color: '#7c6f93', marginTop: '0.35rem', lineHeight: 1.4 }}>
+                      Includes browsers where the student has logged out. Keep the message general.
+                    </p>
+                  )}
                 </div>
+              </div>
+
+              <div style={{ marginBottom: '1.2rem' }}>
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    color: '#1e1035',
+                    marginBottom: '0.4rem'
+                  }}
+                >
+                  Open on click (optional)
+                </label>
+                <input
+                  type="text"
+                  name="actionUrl"
+                  placeholder="/student or https://..."
+                  value={formData.actionUrl}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  style={{ padding: '0.7rem 0.9rem', fontSize: '0.88rem' }}
+                />
               </div>
 
               {/* Form Action Buttons */}
@@ -1263,7 +1276,7 @@ const NotificationsTab = () => {
                     className="badge badge-violet"
                     style={{ fontSize: '0.68rem', marginBottom: '0.2rem' }}
                   >
-                    {selectedNotification.id}
+                    {selectedNotification.displayId}
                   </span>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1e1035' }}>
                     Notification Details
@@ -1351,9 +1364,9 @@ const NotificationsTab = () => {
                 <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
                   Delivery Status
                 </p>
-                <span className="badge badge-emerald">
+                <span className={`badge ${(STATUS_META[selectedNotification.status] || STATUS_META.failed).badge}`}>
                   <CheckCircle2 size={12} />
-                  {selectedNotification.status} ({selectedNotification.deliveredCount} devices)
+                  {(STATUS_META[selectedNotification.status] || STATUS_META.failed).label} ({selectedNotification.successCount}/{selectedNotification.deviceCount} devices)
                 </span>
               </div>
 

@@ -62,6 +62,30 @@ export const api = {
   },
 
   /**
+   * Push notifications: history, audience sizes, and configuration state
+   */
+  async getNotifications() {
+    return request('/admin/notifications');
+  },
+
+  /**
+   * Send a push notification to students
+   */
+  async sendNotification(data) {
+    return request('/admin/notifications/send', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Remove a notification from the history log
+   */
+  async deleteNotification(id) {
+    return request(`/admin/notifications/${id}`, { method: 'DELETE' });
+  },
+
+  /**
    * Get colleges with optional search, type filter, sorting, and pagination
    */
   async getColleges(params = {}) {

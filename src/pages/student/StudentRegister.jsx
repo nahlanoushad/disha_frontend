@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { GraduationCap, ArrowRight, User, Mail, Lock, Phone, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, ArrowRight, User, Mail, Lock, Phone, ArrowLeft } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
+import OtpVerification from '../../components/student/OtpVerification.jsx';
 
 const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
   const { register } = useStudentAuth();
@@ -12,7 +13,7 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -22,20 +23,20 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    setSuccess(false);
 
     try {
-      await register(formData);
-      setSuccess(true);
-      setTimeout(() => {
-        onNavigateToLogin();
-      }, 1500);
+      const result = await register(formData);
+      setVerifyEmail(result.email);
     } catch (err) {
       setError(err.message || 'Failed to register. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (verifyEmail) {
+    return <OtpVerification email={verifyEmail} onBack={() => setVerifyEmail(null)} />;
+  }
 
   return (
     <div
@@ -137,26 +138,6 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
             </div>
           )}
 
-          {success && (
-            <div
-              style={{
-                backgroundColor: '#f0fdf4',
-                border: '1px solid #bbf7d0',
-                color: '#15803d',
-                padding: '0.8rem 1rem',
-                borderRadius: '8px',
-                fontSize: '0.88rem',
-                marginBottom: '1.5rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem'
-              }}
-            >
-              <CheckCircle2 size={18} />
-              <span>Registration successful! Redirecting to sign in...</span>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '0.4rem' }}>
@@ -251,7 +232,7 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
 
             <button
               type="submit"
-              disabled={isLoading || success}
+              disabled={isLoading}
               className="btn-primary"
               style={{
                 width: '100%',

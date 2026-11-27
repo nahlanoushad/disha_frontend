@@ -18,12 +18,18 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
+    // Messages with a `notification` block are already displayed by the Firebase SDK.
+    // Showing them again here would give the user two copies.
+    if (payload.notification) {
+        return;
+    }
+
     console.log('[firebase-messaging-sw.js] Received background message ', payload);
 
-    const notificationTitle = payload.notification?.title || 'New DISHA Notification';
+    const notificationTitle = payload.data?.title || 'New DISHA Notification';
     const notificationOptions = {
-        body: payload.notification?.body || '',
-        icon: '/vite.svg', // Assuming vite.svg exists in public/
+        body: payload.data?.body || '',
+        icon: '/favicon.svg',
     };
 
     self.registration.showNotification(notificationTitle, notificationOptions);
