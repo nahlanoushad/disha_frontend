@@ -422,10 +422,10 @@ const AppContent = () => {
       }
 
       // Query param fallback when on root path '/':
-      if (urlParams.get('test_admin_token') || urlParams.get('view') === 'admin' || urlParams.get('view') === 'adminLogin') {
+      if (urlParams.get('view') === 'admin' || urlParams.get('view') === 'adminLogin') {
         return '/admin';
       }
-      if (urlParams.get('test_student_token') || urlParams.get('view') === 'student') {
+      if (urlParams.get('view') === 'student') {
         return '/student';
       }
 

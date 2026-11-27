@@ -8,15 +8,14 @@ import {
   EyeOff, 
   ArrowRight, 
   AlertCircle, 
-  KeyRound,
   GraduationCap
 } from 'lucide-react';
 
 const AdminLogin = ({ onNavigateToPublic }) => {
   const { login, authError, setAuthError } = useAuth();
   
-  const [email, setEmail] = useState('admin@disha.edu');
-  const [password, setPassword] = useState('admin@1234#');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
@@ -39,12 +38,6 @@ const AdminLogin = ({ onNavigateToPublic }) => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleQuickFill = () => {
-    setEmail('admin@disha.edu');
-    setPassword('admin@1234#');
-    setLocalError('');
   };
 
   const displayError = localError || authError;
@@ -189,7 +182,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
                 id="admin-email-input"
                 type="text"
                 className="form-input"
-                placeholder="admin@disha.edu"
+                placeholder="Email or username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
@@ -214,23 +207,6 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               }}>
                 Password
               </label>
-              <button
-                type="button"
-                onClick={handleQuickFill}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#7c3aed',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.25rem'
-                }}
-              >
-                <KeyRound size={12} /> Auto-fill Demo
-              </button>
             </div>
             <div style={{ position: 'relative' }}>
               <div style={{
