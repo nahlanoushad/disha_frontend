@@ -3,9 +3,30 @@ import { messaging } from "../firebase";
 import studentApi from "../services/studentApi";
 
 const VAPID_KEY =
-    "BB7cr4auM-ZvJ5n93SALNJPYLb0okU5rXtzOR6DdWKIZQhUg_1Re14jS2pVlVFe1aQpqtN5Oc3SX8pOKN3ArOK8";
+    "BESgtU5Z6gg0UHsCz2Q-DQ9_sAnXHOdVDvpKJmA8LaWgnHKqjQFvVEAPOs_lLk31Shg5m8E9LKsEcLycPKrn4rk";
 
 let fcmInitializationPromise = null;
+
+// Firebase reuses any existing push subscription, even one made with a different
+// VAPID key (for example from a previous Firebase project), which would never
+// receive messages. Remove such a subscription so a new one is created.
+async function removeOutdatedSubscription(serviceWorkerRegistration) {
+    const subscription = await serviceWorkerRegistration.pushManager.getSubscription();
+    const key = subscription?.options?.applicationServerKey;
+
+    if (!key) {
+        return;
+    }
+
+    const base64Url = btoa(String.fromCharCode(...new Uint8Array(key)))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+    if (base64Url !== VAPID_KEY) {
+        await subscription.unsubscribe();
+    }
+}
 
 export async function initializeFCM() {
     // Prevent duplicate initialization in development
@@ -74,6 +95,8 @@ export async function getDeviceRegistration() {
     // Ensure service worker is fully activated and ready
     await navigator.serviceWorker.ready;
 
+    await removeOutdatedSubscription(serviceWorkerRegistration);
+
     // Obtain the real FCM delivery registration token
     const currentToken = await getToken(messaging, {
         vapidKey: VAPID_KEY,
@@ -119,6 +142,7 @@ async function initializeFCMInternal() {
         // Foreground Message Handler
         onMessage(messaging, (payload) => {
             console.log("Foreground message received:", payload);
+            window.dispatchEvent(new Event("disha:notification"));
 
             // Fallback to basic DOM toast for safe foreground UI notification
             const toast = document.createElement("div");

@@ -95,6 +95,23 @@ export const studentApi = {
   },
 
   /**
+   * Notifications sent to this student, with the unread count
+   */
+  async getNotifications() {
+    return studentRequest('/student/notifications');
+  },
+
+  /**
+   * Mark notifications up to the given date as read
+   */
+  async markNotificationsSeen(upTo) {
+    return studentRequest('/student/notifications/seen', {
+      method: 'POST',
+      body: JSON.stringify({ upTo })
+    });
+  },
+
+  /**
    * Register Firebase Installation ID
    */
   async registerDevice(data) {

@@ -6,7 +6,6 @@ import {
   Scale,
   Award,
   Sparkles,
-  Bell,
   LogOut,
   GraduationCap,
   ArrowRight,
@@ -34,6 +33,7 @@ import AptitudeAssessment from '../../components/student/AptitudeAssessment.jsx'
 import CourseDetailsModal from '../../components/student/CourseDetailsModal.jsx';
 import CollegeDetailsModal from '../../components/student/CollegeDetailsModal.jsx';
 import LocationChangeModal from '../../components/student/LocationChangeModal.jsx';
+import NotificationBell from '../../components/student/NotificationBell.jsx';
 import studentApi from '../../services/studentApi.js';
 
 const StudentDashboard = ({ onNavigateToPublic }) => {
@@ -322,7 +322,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>
                 DISHA
               </div>
-              <div style={{ fontSize: '0.68rem', fontWeight: 600, color: '#0d9488', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '2px' }}>
+              <div className="hide-on-compact-mobile" style={{ fontSize: '0.68rem', fontWeight: 600, color: '#0d9488', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '2px' }}>
                 Student Guidance
               </div>
             </div>
@@ -486,6 +486,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
             <button
               onClick={() => setIsLocationModalOpen(true)}
               title="Change your preferred location"
+              className="hide-on-compact-mobile"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -534,39 +535,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               <RefreshCw size={16} className={dashboardData.loading ? 'spinner' : ''} />
             </button>
 
-            <button
-              onClick={() => setActiveTab('exam-calendar')}
-              title="Tracked Exams & Deadlines"
-              className="hide-on-compact-mobile"
-              style={{
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                padding: '0.5rem',
-                cursor: 'pointer',
-                color: dashboardData.trackedExams.length > 0 ? '#1d4ed8' : '#64748b',
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <Bell size={16} />
-              {dashboardData.trackedExams.length > 0 && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '-2px',
-                    right: '-2px',
-                    width: '8px',
-                    height: '8px',
-                    backgroundColor: '#059669',
-                    borderRadius: '50%',
-                    border: '1.5px solid #ffffff'
-                  }}
-                />
-              )}
-            </button>
+            <NotificationBell />
 
             {/* Profile Menu Trigger */}
             <div ref={userDropdownRef} style={{ position: 'relative' }}>

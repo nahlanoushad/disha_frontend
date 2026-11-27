@@ -17,6 +17,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { api } from '../services/api.js';
+import StudentPicker from './StudentPicker.jsx';
 
 const STATUS_META = {
   sent: { label: 'Delivered', badge: 'badge-emerald' },
@@ -26,9 +27,10 @@ const STATUS_META = {
 };
 
 const AUDIENCE_LABELS = {
-  all: 'All devices',
+  all: 'All users',
   logged_in: 'Logged-in students',
-  logged_out: 'Logged-out devices'
+  logged_out: 'Logged-out devices',
+  student: 'Specific user'
 };
 
 const EMPTY_AUDIENCE = {
@@ -44,11 +46,18 @@ const toRow = (n) => ({
   title: n.title,
   message: n.message,
   category: n.category || 'General',
-  targetAudience: AUDIENCE_LABELS[n.audience] || AUDIENCE_LABELS.all,
+  targetAudience: n.audience === 'student'
+    ? n.recipientId?.name || 'Deleted student'
+    : AUDIENCE_LABELS[n.audience] || AUDIENCE_LABELS.all,
   date: n.createdAt,
   status: n.status,
-  deviceCount: n.deviceCount || 0,
-  successCount: n.successCount || 0
+  // Topic messages are only "accepted by FCM": there are no per-device results
+  statusMeta: n.topic && n.status === 'sent'
+    ? { label: 'Sent to topic', badge: 'badge-emerald' }
+    : STATUS_META[n.status] || STATUS_META.failed,
+  deliveryText: n.topic
+    ? `Topic: ${n.topic}`
+    : `${n.successCount || 0}/${n.deviceCount || 0} devices`
 });
 
 const NotificationsTab = () => {
@@ -80,6 +89,7 @@ const NotificationsTab = () => {
     actionUrl: ''
   };
   const [formData, setFormData] = useState(initialFormState);
+  const [recipient, setRecipient] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Helper to show temporary feedback banner
@@ -218,6 +228,10 @@ const NotificationsTab = () => {
       showFeedback('error', 'Please provide both notification title and message.');
       return;
     }
+    if (formData.targetAudience === 'student' && !recipient) {
+      showFeedback('error', 'Search for a user by email and select them first.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -226,6 +240,7 @@ const NotificationsTab = () => {
         message: formData.message.trim(),
         category: formData.category,
         audience: formData.targetAudience,
+        studentId: formData.targetAudience === 'student' ? recipient._id : undefined,
         actionUrl: formData.actionUrl.trim()
       });
       const status = res.data?.notification?.status;
@@ -286,6 +301,7 @@ const NotificationsTab = () => {
         <button
           onClick={() => {
             setFormData(initialFormState);
+            setRecipient(null);
             setIsSendModalOpen(true);
           }}
           className="btn-primary"
@@ -465,7 +481,7 @@ const NotificationsTab = () => {
               {summaryMetrics.sent}
             </div>
             <p style={{ fontSize: '0.74rem', color: '#059669', marginTop: '0.35rem', fontWeight: 600 }}>
-              Reached at least one device
+              Delivered or accepted by FCM
             </p>
           </div>
           <div
@@ -793,12 +809,12 @@ const NotificationsTab = () => {
                     {/* Status Badge (8. DISHA Color System) */}
                     <td style={{ padding: '0.9rem 1rem', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                        <span className={`badge ${(STATUS_META[item.status] || STATUS_META.failed).badge}`}>
+                        <span className={`badge ${item.statusMeta.badge}`}>
                           <CheckCircle2 size={11} />
-                          {(STATUS_META[item.status] || STATUS_META.failed).label}
+                          {item.statusMeta.label}
                         </span>
                         <span style={{ fontSize: '0.68rem', color: '#7c6f93' }}>
-                          {item.successCount}/{item.deviceCount} devices
+                          {item.deliveryText}
                         </span>
                       </div>
                     </td>
@@ -1125,17 +1141,25 @@ const NotificationsTab = () => {
                     className="form-input"
                     style={{ padding: '0.7rem 0.9rem', fontSize: '0.85rem' }}
                   >
-                    <option value="all">All devices ({audience.all.devices})</option>
-                    <option value="logged_in">Logged-in students ({audience.logged_in.devices})</option>
-                    <option value="logged_out">Logged-out devices ({audience.logged_out.devices})</option>
+                    <option value="all">All users ({audience.all.devices} devices)</option>
+                    <option value="student">Specific user</option>
                   </select>
-                  {formData.targetAudience !== 'logged_in' && (
+                  {formData.targetAudience === 'all' && (
                     <p style={{ fontSize: '0.72rem', color: '#7c6f93', marginTop: '0.35rem', lineHeight: 1.4 }}>
                       Includes browsers where the student has logged out. Keep the message general.
                     </p>
                   )}
                 </div>
               </div>
+
+              {formData.targetAudience === 'student' && (
+                <div style={{ marginBottom: '1.2rem' }}>
+                  <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.4rem' }}>
+                    Search user by email *
+                  </p>
+                  <StudentPicker value={recipient} onChange={setRecipient} />
+                </div>
+              )}
 
               <div style={{ marginBottom: '1.2rem' }}>
                 <label
@@ -1180,7 +1204,7 @@ const NotificationsTab = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || (formData.targetAudience === 'student' && !recipient)}
                   className="btn-primary"
                   style={{ padding: '0.65rem 1.4rem', fontSize: '0.85rem' }}
                 >
@@ -1364,9 +1388,9 @@ const NotificationsTab = () => {
                 <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
                   Delivery Status
                 </p>
-                <span className={`badge ${(STATUS_META[selectedNotification.status] || STATUS_META.failed).badge}`}>
+                <span className={`badge ${selectedNotification.statusMeta.badge}`}>
                   <CheckCircle2 size={12} />
-                  {(STATUS_META[selectedNotification.status] || STATUS_META.failed).label} ({selectedNotification.successCount}/{selectedNotification.deviceCount} devices)
+                  {selectedNotification.statusMeta.label} ({selectedNotification.deliveryText})
                 </span>
               </div>
 
@@ -1469,7 +1493,7 @@ const NotificationsTab = () => {
               Delete Notification?
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#5b5273', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-              Are you sure you want to remove "<strong>{selectedNotification.title}</strong>" from the history log? This action cannot be undone.
+              Are you sure you want to remove "<strong>{selectedNotification.title}</strong>" from the history and from students' notification lists? This action cannot be undone.
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>

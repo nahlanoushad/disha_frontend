@@ -1,14 +1,16 @@
 import { initializeApp } from "firebase/app";
 import { getMessaging } from "firebase/messaging";
 
+// Public web config. Keep public/firebase-messaging-sw.js identical, and the
+// backend's service-account key must belong to the same project.
 const firebaseConfig = {
-    apiKey: "AIzaSyANYH0IUumT1B4TXUj3jU0V8qikDAOhD88",
-    authDomain: "disha-c42ce.firebaseapp.com",
-    projectId: "disha-c42ce",
-    storageBucket: "disha-c42ce.firebasestorage.app",
-    messagingSenderId: "561651613430",
-    appId: "1:561651613430:web:dca2cfa5b80f69fa1436d7",
-    measurementId: "G-5N5NZ2PYP9"
+    apiKey: "AIzaSyBfa6zj_FcI4RKszNn_LhayP3NikZGIFHQ",
+    authDomain: "disha-7eb39.firebaseapp.com",
+    projectId: "disha-7eb39",
+    storageBucket: "disha-7eb39.firebasestorage.app",
+    messagingSenderId: "484888855292",
+    appId: "1:484888855292:web:961f59ff41e8112ada4d79",
+    measurementId: "G-240FT11EF4"
 };
 
 const app = initializeApp(firebaseConfig);
