@@ -282,7 +282,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
         }}
       >
         <div
-          className="disha-container"
+          className="disha-container student-header"
           style={{
             height: '74px',
             display: 'flex',
@@ -333,7 +333,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.4rem',
+              gap: '0.15rem',
               flexShrink: 0
             }}
             className="hide-on-mobile"
@@ -347,8 +347,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.45rem',
-                    padding: '0.55rem 0.85rem',
+                    padding: '0.55rem 0.7rem',
                     borderRadius: '8px',
                     border: 'none',
                     fontSize: '0.88rem',
@@ -366,7 +365,6 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
                     if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
                   }}
                 >
-                  <item.icon size={16} color={isActive ? '#1d4ed8' : '#64748b'} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -379,8 +377,8 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.4rem',
-                  padding: '0.55rem 0.85rem',
+                  gap: '0.3rem',
+                  padding: '0.55rem 0.7rem',
                   borderRadius: '8px',
                   border: 'none',
                   fontSize: '0.88rem',
@@ -486,12 +484,13 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
             <button
               onClick={() => setIsLocationModalOpen(true)}
               title="Change your preferred location"
-              className="hide-on-compact-mobile"
+              className="hide-on-compact-mobile student-header-location"
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.4rem 0.75rem',
+                gap: '0.35rem',
+                padding: '0.4rem 0.65rem',
+                whiteSpace: 'nowrap',
                 borderRadius: '8px',
                 backgroundColor: '#eff6ff',
                 border: '1px solid #bfdbfe',
@@ -505,7 +504,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#eff6ff')}
             >
               <MapPin size={14} color="#1d4ed8" style={{ flexShrink: 0 }} />
-              <span className="hide-on-compact-mobile" style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span className="hide-on-compact-mobile" style={{ maxWidth: '96px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {student?.location?.displayName || `${student?.location?.city || 'Kozhikode'}, ${student?.location?.state || 'Kerala'}`}
               </span>
               <span style={{ fontSize: '0.72rem', color: '#1d4ed8', fontWeight: 700, paddingLeft: '2px' }}>
@@ -516,7 +515,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
             <button
               onClick={fetchDashboardData}
               title="Refresh Data"
-              className="hide-on-compact-mobile"
+              className="hide-on-compact-mobile student-header-refresh"
               style={{
                 background: '#ffffff',
                 border: '1px solid #e2e8f0',
@@ -541,6 +540,8 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
             <div ref={userDropdownRef} style={{ position: 'relative' }}>
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                title={student?.name || 'Account'}
+                aria-label={`Account menu for ${student?.name || 'student'}`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -570,11 +571,6 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
                   }}
                 >
                   {student?.name ? student.name.charAt(0).toUpperCase() : 'S'}
-                </div>
-                <div className="hide-on-mobile" style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0f172a', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {student?.name?.split(' ')[0] || 'Student'}
-                  </div>
                 </div>
                 <ChevronDown size={14} color="#64748b" />
               </button>

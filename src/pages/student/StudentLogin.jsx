@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { GraduationCap, ArrowRight, Mail, Lock, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useStudentAuth } from '../../context/StudentAuthContext.jsx';
 import OtpVerification from '../../components/student/OtpVerification.jsx';
+import ForgotPassword from '../../components/student/ForgotPassword.jsx';
 
 const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
   const { login } = useStudentAuth();
@@ -9,6 +10,8 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [verifyEmail, setVerifyEmail] = useState(null);
+  const [isResetting, setIsResetting] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -18,6 +21,7 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setNotice(null);
 
     try {
       await login(formData.email, formData.password);
@@ -34,6 +38,21 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
 
   if (verifyEmail) {
     return <OtpVerification email={verifyEmail} sendCodeOnOpen onBack={() => setVerifyEmail(null)} />;
+  }
+
+  if (isResetting) {
+    return (
+      <ForgotPassword
+        initialEmail={formData.email}
+        onBack={() => setIsResetting(false)}
+        onDone={(email) => {
+          setFormData({ email, password: '' });
+          setError(null);
+          setNotice('Password updated. Sign in with your new password.');
+          setIsResetting(false);
+        }}
+      />
+    );
   }
 
   return (
@@ -136,6 +155,23 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
             </div>
           )}
 
+          {notice && (
+            <div
+              role="status"
+              style={{
+                backgroundColor: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                color: '#15803d',
+                padding: '0.8rem 1rem',
+                borderRadius: '8px',
+                fontSize: '0.88rem',
+                marginBottom: '1.5rem'
+              }}
+            >
+              {notice}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '0.4rem' }}>
@@ -180,6 +216,15 @@ const StudentLogin = ({ onNavigateToRegister, onNavigateToPublic }) => {
                   className="form-input"
                   style={{ paddingLeft: '2.75rem' }}
                 />
+              </div>
+              <div style={{ textAlign: 'right', marginTop: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsResetting(true)}
+                  style={{ background: 'none', border: 'none', color: '#1d4ed8', fontWeight: 600, fontSize: '0.84rem', cursor: 'pointer', padding: 0 }}
+                >
+                  Forgot password?
+                </button>
               </div>
             </div>
 

@@ -65,6 +65,26 @@ export const studentApi = {
   },
 
   /**
+   * Email a password reset code
+   */
+  async forgotPassword(email) {
+    return studentRequest('/student/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+
+  /**
+   * Set a new password using the emailed code
+   */
+  async resetPassword({ email, otp, password }) {
+    return studentRequest('/student/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp, password })
+    });
+  },
+
+  /**
    * Login Student
    */
   async login(email, password) {
