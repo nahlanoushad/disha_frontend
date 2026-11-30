@@ -21,8 +21,15 @@ import {
   ArrowUpRight,
   ShieldCheck,
   UserCheck,
-  Key,
-  Bell
+  Bell,
+  MessageSquare,
+  AlertCircle,
+  ExternalLink,
+  Plus,
+  Trash2,
+  Edit,
+  X,
+  Menu
 } from 'lucide-react';
 import CategoriesTab from '../components/CategoriesTab.jsx';
 import CoursesTab from '../components/CoursesTab.jsx';
@@ -30,6 +37,7 @@ import EntranceExamsTab from '../components/EntranceExamsTab.jsx';
 import StudentsTab from '../components/StudentsTab.jsx';
 import NotificationsTab from '../components/NotificationsTab.jsx';
 import CareerAssessmentQuestionsTab from '../components/CareerAssessmentQuestionsTab.jsx';
+import ThemeToggle from '../components/common/ThemeToggle.jsx';
 
 const AdminDashboard = ({ onNavigateToPublic }) => {
   const { admin, logout, refreshProfile, token } = useAuth();
@@ -40,30 +48,89 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
       return 'overview';
     }
   });
+
   const [serverHealth, setServerHealth] = useState({ status: 'checking', message: 'Connecting...' });
   const [isRefreshingHealth, setIsRefreshingHealth] = useState(false);
   const [isRefreshingProfile, setIsRefreshingProfile] = useState(false);
   const [profileSyncStatus, setProfileSyncStatus] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  const handleRefreshProfile = async () => {
-    setIsRefreshingProfile(true);
-    setProfileSyncStatus(null);
+  // Dynamic Dashboard Summary State
+  const [summary, setSummary] = useState({
+    registeredStudents: 0,
+    verifiedColleges: 0,
+    totalColleges: 0,
+    availableCourses: 0,
+    upcomingExams: 0,
+    totalExams: 0,
+    recentInquiries: []
+  });
+  const [isSummaryLoading, setIsSummaryLoading] = useState(true);
+
+  // Live Colleges State for Colleges Tab
+  const [colleges, setColleges] = useState([]);
+  const [isCollegesLoading, setIsCollegesLoading] = useState(false);
+  const [isAddCollegeModalOpen, setIsAddCollegeModalOpen] = useState(false);
+  const [collegeFormData, setCollegeFormData] = useState({
+    name: '',
+    location: '',
+    type: 'Government',
+    naacGrade: 'A+',
+    establishedYear: '',
+    website: ''
+  });
+
+  // Live Inquiries State for Inquiries Tab
+  const [inquiries, setInquiries] = useState([]);
+  const [isInquiriesLoading, setIsInquiriesLoading] = useState(false);
+  const [selectedInquiry, setSelectedInquiry] = useState(null);
+  const [replyNotes, setReplyNotes] = useState('');
+  const [newStatus, setNewStatus] = useState('Guided');
+  const [isUpdatingInquiry, setIsUpdatingInquiry] = useState(false);
+
+  // Fetch Dashboard Summary
+  const fetchSummary = async () => {
+    setIsSummaryLoading(true);
     try {
-      const updated = await refreshProfile();
-      setProfileSyncStatus({
-        status: 'success',
-        message: 'Profile successfully synchronized with GET /api/auth/me',
-        timestamp: new Date().toLocaleTimeString()
-      });
+      const res = await api.getDashboardSummary();
+      if (res && res.data) {
+        setSummary(res.data);
+      }
     } catch (err) {
-      setProfileSyncStatus({
-        status: 'error',
-        message: err.message || 'Failed to fetch /api/auth/me',
-        timestamp: new Date().toLocaleTimeString()
-      });
+      console.error('Failed to load dashboard summary:', err);
     } finally {
-      setIsRefreshingProfile(false);
+      setIsSummaryLoading(false);
+    }
+  };
+
+  // Fetch Colleges
+  const fetchColleges = async () => {
+    setIsCollegesLoading(true);
+    try {
+      const res = await api.getColleges({ limit: 50 });
+      if (res && res.data) {
+        setColleges(res.data.colleges || res.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch colleges:', err);
+    } finally {
+      setIsCollegesLoading(false);
+    }
+  };
+
+  // Fetch Inquiries
+  const fetchInquiries = async () => {
+    setIsInquiriesLoading(true);
+    try {
+      const res = await api.getInquiries();
+      if (res && res.data) {
+        setInquiries(res.data.inquiries || res.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch inquiries:', err);
+    } finally {
+      setIsInquiriesLoading(false);
     }
   };
 
@@ -90,409 +157,342 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
 
   useEffect(() => {
     checkBackendHealth();
+    fetchSummary();
     const interval = setInterval(checkBackendHealth, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  // Sample data for Colleges
-  const collegesList = [
-    { id: 1, name: 'College of Engineering Trivandrum (CET)', location: 'Thiruvananthapuram, Kerala', type: 'Government', naac: 'A++', rank: '#1 State' },
-    { id: 2, name: 'Government Medical College (GMC)', location: 'Kozhikode, Kerala', type: 'Government Medical', naac: 'A+', rank: '#2 State' },
-    { id: 3, name: 'National Institute of Technology (NIT)', location: 'Calicut, Kerala', type: 'Institute of National Importance', naac: 'A++', rank: '#23 NIRF' },
-    { id: 4, name: 'Model Engineering College (MEC)', location: 'Kochi, Kerala', type: 'Govt. Controlled Self-Financing', naac: 'A', rank: '#4 State' },
-    { id: 5, name: 'St. Teresa\'s College (Autonomous)', location: 'Ernakulam, Kerala', type: 'Arts & Science', naac: 'A++', rank: '#41 NIRF' }
-  ];
+  useEffect(() => {
+    if (activeTab === 'colleges') {
+      fetchColleges();
+    } else if (activeTab === 'inquiries') {
+      fetchInquiries();
+    } else if (activeTab === 'overview') {
+      fetchSummary();
+    }
+  }, [activeTab]);
 
-  // Sample data for Inquiries
-  const recentInquiries = [
-    { id: 'INQ-1082', student: 'Aarav Nair', stream: 'Computer Science & AI', targetCollege: 'CET Trivandrum', status: 'Guided', date: 'Just now' },
-    { id: 'INQ-1081', student: 'Fathima Rafeeq', stream: 'Biotechnology / MBBS', targetCollege: 'GMC Kozhikode', status: 'In Review', date: '25 mins ago' },
-    { id: 'INQ-1080', student: 'Rohan Kurien', stream: 'Aerospace Engineering', targetCollege: 'IIST / NIT Calicut', status: 'Pending', date: '2 hours ago' },
-    { id: 'INQ-1079', student: 'Ananya Menon', stream: 'B.Des & Digital Media', targetCollege: 'NIFT / St. Teresa\'s', status: 'Guided', date: 'Yesterday' },
-    { id: 'INQ-1078', student: 'Devadath S.', stream: 'Data Science & Cyber Sec', targetCollege: 'MEC Kochi', status: 'Guided', date: '2 days ago' }
-  ];
+  const handleRefreshProfile = async () => {
+    setIsRefreshingProfile(true);
+    setProfileSyncStatus(null);
+    try {
+      await refreshProfile();
+      setProfileSyncStatus({
+        status: 'success',
+        message: 'Profile synchronized with GET /api/auth/me',
+        timestamp: new Date().toLocaleTimeString()
+      });
+    } catch (err) {
+      setProfileSyncStatus({
+        status: 'error',
+        message: err.message || 'Failed to fetch /api/auth/me',
+        timestamp: new Date().toLocaleTimeString()
+      });
+    } finally {
+      setIsRefreshingProfile(false);
+    }
+  };
+
+  const handleCreateCollege = async (e) => {
+    e.preventDefault();
+    try {
+      await api.createCollege(collegeFormData);
+      setIsAddCollegeModalOpen(false);
+      setCollegeFormData({
+        name: '',
+        location: '',
+        type: 'Government',
+        naacGrade: 'A+',
+        establishedYear: '',
+        website: ''
+      });
+      fetchColleges();
+      fetchSummary();
+    } catch (err) {
+      alert(err.message || 'Error creating college');
+    }
+  };
+
+  const handleUpdateInquiryStatus = async (e) => {
+    e.preventDefault();
+    if (!selectedInquiry) return;
+    setIsUpdatingInquiry(true);
+    try {
+      await api.updateInquiryStatus(selectedInquiry._id, {
+        status: newStatus,
+        adminNotes: replyNotes
+      });
+      setSelectedInquiry(null);
+      fetchInquiries();
+      fetchSummary();
+    } catch (err) {
+      alert(err.message || 'Failed to update inquiry');
+    } finally {
+      setIsUpdatingInquiry(false);
+    }
+  };
 
   return (
     <div style={{
       display: 'flex',
       minHeight: '100vh',
-      backgroundColor: '#fbfaff',
-      color: '#1e1035',
+      backgroundColor: '#f8fafc',
+      color: '#0f172a',
       fontFamily: 'var(--font-sans)'
     }}>
-      {/* LEFT SIDEBAR (WHITE & VIOLET) */}
-      <aside style={{
-        width: '270px',
-        backgroundColor: '#ffffff',
-        borderRight: '1.5px solid #ede9fe',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        flexShrink: 0,
-        boxShadow: '2px 0 12px rgba(124, 58, 237, 0.03)'
-      }}>
-        {/* Sidebar Brand Header */}
+      {/* MOBILE DRAWER OVERLAY */}
+      {isMobileSidebarOpen && (
+        <div 
+          className="admin-drawer-overlay" 
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
+      {/* LEFT SIDEBAR - DEEP NAVY / ROYAL BLUE ACCENTS */}
+      <aside 
+        className={`admin-sidebar-desktop admin-sidebar-mobile-drawer ${isMobileSidebarOpen ? 'is-open' : ''}`}
+        style={{
+          width: '270px',
+          backgroundColor: '#0f172a',
+          color: '#f8fafc',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          flexShrink: 0,
+          boxShadow: '4px 0 24px rgba(15, 23, 42, 0.12)'
+        }}
+      >
+        {/* Brand Header */}
         <div>
           <div style={{
             padding: '1.5rem 1.25rem',
-            borderBottom: '1.5px solid #ede9fe',
+            borderBottom: '1px solid #1e293b',
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '0.85rem'
           }}>
-            <div style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
-            }}>
-              <GraduationCap size={24} color="#ffffff" />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span style={{ fontWeight: 800, fontSize: '1.2rem', letterSpacing: '-0.02em', color: '#1e1035' }}>DISHA</span>
-                <span className="badge badge-violet" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>PRO</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)'
+              }}>
+                <GraduationCap size={24} color="#ffffff" />
               </div>
-              <p style={{ fontSize: '0.72rem', color: '#7c6f93', fontWeight: 500 }}>Higher Ed Admin Suite</p>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <span style={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '-0.02em', color: '#ffffff' }}>DISHA</span>
+                  <span style={{
+                    fontSize: '0.65rem',
+                    padding: '0.15rem 0.45rem',
+                    borderRadius: '6px',
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em'
+                  }}>ADMIN</span>
+                </div>
+                <p style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 500 }}>Higher Ed Management</p>
+              </div>
             </div>
+
+            {/* Mobile close button */}
+            <button
+              onClick={() => setIsMobileSidebarOpen(false)}
+              className="admin-mobile-toggle"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#94a3b8',
+                cursor: 'pointer',
+                padding: '0.4rem'
+              }}
+              aria-label="Close mobile sidebar"
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          {/* Navigation Menu */}
+          {/* Nav List */}
           <nav style={{ padding: '1.25rem 0.85rem' }}>
             <p style={{
               fontSize: '0.68rem',
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
               fontWeight: 700,
-              color: '#7c6f93',
+              color: '#64748b',
               padding: '0 0.6rem 0.6rem 0.6rem'
             }}>
               Core Management
             </p>
 
-            <button
-              onClick={() => setActiveTab('overview')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'overview' ? 600 : 500,
-                color: activeTab === 'overview' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'overview' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'overview' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <LayoutDashboard size={19} color={activeTab === 'overview' ? '#7c3aed' : '#7c6f93'} />
-              Overview
-            </button>
-
-            <button
-              onClick={() => setActiveTab('colleges')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'colleges' ? 600 : 500,
-                color: activeTab === 'colleges' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'colleges' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'colleges' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Building2 size={19} color={activeTab === 'colleges' ? '#7c3aed' : '#7c6f93'} />
-              College
-            </button>
-
-            <button
-              onClick={() => setActiveTab('categories')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'categories' ? 600 : 500,
-                color: activeTab === 'categories' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'categories' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'categories' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Layers size={19} color={activeTab === 'categories' ? '#7c3aed' : '#7c6f93'} />
-              Category
-            </button>
-
-            <button
-              onClick={() => setActiveTab('courses')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'courses' ? 600 : 500,
-                color: activeTab === 'courses' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'courses' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'courses' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <BookOpen size={19} color={activeTab === 'courses' ? '#7c3aed' : '#7c6f93'} />
-              Course
-            </button>
-
-            <button
-              onClick={() => setActiveTab('entranceExams')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'entranceExams' ? 600 : 500,
-                color: activeTab === 'entranceExams' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'entranceExams' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'entranceExams' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <FileText size={19} color={activeTab === 'entranceExams' ? '#7c3aed' : '#7c6f93'} />
-              Entrance Exams
-            </button>
-
-            <button
-              onClick={() => setActiveTab('students')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'students' ? 600 : 500,
-                color: activeTab === 'students' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'students' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'students' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Users size={19} color={activeTab === 'students' ? '#7c3aed' : '#7c6f93'} />
-              Students
-            </button>
-
-            <button
-              onClick={() => setActiveTab('notifications')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'notifications' ? 600 : 500,
-                color: activeTab === 'notifications' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'notifications' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'notifications' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Bell size={19} color={activeTab === 'notifications' ? '#7c3aed' : '#7c6f93'} />
-              Notifications
-            </button>
-
-            <button
-              onClick={() => setActiveTab('careerAssessment')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'careerAssessment' ? 600 : 500,
-                color: activeTab === 'careerAssessment' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'careerAssessment' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'careerAssessment' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Sparkles size={19} color={activeTab === 'careerAssessment' ? '#7c3aed' : '#7c6f93'} />
-              Career Assessment
-            </button>
-
-            <button
-              onClick={() => setActiveTab('inquiries')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'inquiries' ? 600 : 500,
-                color: activeTab === 'inquiries' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'inquiries' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'inquiries' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Users size={19} color={activeTab === 'inquiries' ? '#7c3aed' : '#7c6f93'} />
-              Student Inquiries
-            </button>
+            {[
+              { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+              { id: 'colleges', label: 'Colleges', icon: Building2 },
+              { id: 'categories', label: 'Categories', icon: Layers },
+              { id: 'courses', label: 'Courses', icon: BookOpen },
+              { id: 'entranceExams', label: 'Entrance Exams', icon: FileText },
+              { id: 'students', label: 'Students', icon: Users },
+              { id: 'notifications', label: 'Notifications', icon: Bell },
+              { id: 'careerAssessment', label: 'Career Assessment', icon: Sparkles },
+              { id: 'inquiries', label: 'Student Inquiries', icon: MessageSquare }
+            ].map(({ id, label, icon: Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setActiveTab(id);
+                    setIsMobileSidebarOpen(false);
+                  }}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.75rem',
+                    padding: '0.7rem 0.85rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.88rem',
+                    fontWeight: isActive ? 600 : 500,
+                    color: isActive ? '#ffffff' : '#94a3b8',
+                    backgroundColor: isActive ? '#2563eb' : 'transparent',
+                    marginBottom: '0.25rem',
+                    transition: 'all 0.2s ease',
+                    boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.3)' : 'none'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = '#1e293b';
+                      e.currentTarget.style.color = '#f8fafc';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = '#94a3b8';
+                    }
+                  }}
+                >
+                  <Icon size={18} color={isActive ? '#ffffff' : '#94a3b8'} />
+                  {label}
+                </button>
+              );
+            })}
 
             <p style={{
               fontSize: '0.68rem',
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
               fontWeight: 700,
-              color: '#7c6f93',
+              color: '#64748b',
               padding: '1.2rem 0.6rem 0.6rem 0.6rem'
             }}>
               System Monitoring
             </p>
 
-            <button
-              onClick={() => setActiveTab('health')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'health' ? 600 : 500,
-                color: activeTab === 'health' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'health' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'health' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <Activity size={19} color={activeTab === 'health' ? '#7c3aed' : '#7c6f93'} />
-              System Diagnostics
-            </button>
-
-            <button
-              onClick={() => setActiveTab('profile')}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.7rem 0.85rem',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.88rem',
-                fontWeight: activeTab === 'profile' ? 600 : 500,
-                color: activeTab === 'profile' ? '#7c3aed' : '#5b5273',
-                backgroundColor: activeTab === 'profile' ? '#f5f3ff' : 'transparent',
-                borderLeft: activeTab === 'profile' ? '3px solid #7c3aed' : '3px solid transparent',
-                marginBottom: '0.25rem',
-                transition: 'var(--transition-smooth)'
-              }}
-            >
-              <UserCheck size={19} color={activeTab === 'profile' ? '#7c3aed' : '#7c6f93'} />
-              Admin Profile (/me)
-            </button>
+            {[
+              { id: 'health', label: 'System Diagnostics', icon: Activity },
+              { id: 'profile', label: 'Admin Profile', icon: UserCheck }
+            ].map(({ id, label, icon: Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setActiveTab(id);
+                    setIsMobileSidebarOpen(false);
+                  }}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.75rem',
+                    padding: '0.7rem 0.85rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.88rem',
+                    fontWeight: isActive ? 600 : 500,
+                    color: isActive ? '#ffffff' : '#94a3b8',
+                    backgroundColor: isActive ? '#2563eb' : 'transparent',
+                    marginBottom: '0.25rem',
+                    transition: 'all 0.2s ease',
+                    boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.3)' : 'none'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = '#1e293b';
+                      e.currentTarget.style.color = '#f8fafc';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = '#94a3b8';
+                    }
+                  }}
+                >
+                  <Icon size={18} color={isActive ? '#ffffff' : '#94a3b8'} />
+                  {label}
+                </button>
+              );
+            })}
           </nav>
         </div>
 
-        {/* Sidebar Footer: Admin Profile & Logout */}
+        {/* Sidebar Footer */}
         <div style={{
           padding: '1rem',
-          borderTop: '1.5px solid #ede9fe',
-          backgroundColor: '#faf5ff'
+          borderTop: '1px solid #1e293b',
+          backgroundColor: '#0b1329'
         }}>
           <div
-            onClick={() => setActiveTab('profile')}
-            title="Click to view full admin profile from /me"
+            onClick={() => {
+              setActiveTab('profile');
+              setIsMobileSidebarOpen(false);
+            }}
+            title="Click to view full admin profile"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '0.75rem',
               marginBottom: '0.85rem',
               cursor: 'pointer',
-              padding: '0.35rem',
+              padding: '0.4rem',
               borderRadius: '8px',
               transition: 'background 0.2s'
             }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ede9fe'}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e293b'}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
           >
             <div style={{
-              width: '38px',
-              height: '38px',
+              width: '36px',
+              height: '36px',
               borderRadius: '50%',
-              backgroundColor: '#7c3aed',
+              backgroundColor: '#2563eb',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 700,
-              fontSize: '0.95rem',
-              boxShadow: '0 2px 8px rgba(124, 58, 237, 0.3)'
+              fontSize: '0.9rem',
+              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.4)'
             }}>
               {admin?.name ? admin.name.charAt(0).toUpperCase() : 'A'}
             </div>
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e1035', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f8fafc', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                 {admin?.name || 'Administrator'}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#7c6f93', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+              <div style={{ fontSize: '0.7rem', color: '#94a3b8', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                 {admin?.email || 'admin@disha.edu'}
               </div>
             </div>
@@ -500,26 +500,46 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
 
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button
-              id="admin-logout-btn"
               onClick={logout}
-              className="btn-secondary"
               style={{
                 flex: 1,
-                padding: '0.5rem 0.6rem',
+                padding: '0.45rem 0.6rem',
                 fontSize: '0.78rem',
-                color: '#e11d48',
-                borderColor: '#fecdd3'
+                fontWeight: 600,
+                color: '#f87171',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.2)',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.35rem',
+                transition: 'all 0.2s'
               }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.2)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)'}
               title="Logout from Admin Panel"
             >
-              <LogOut size={14} />
+              <LogOut size={13} />
               Sign Out
             </button>
             {onNavigateToPublic && (
               <button
                 onClick={onNavigateToPublic}
-                className="btn-secondary"
-                style={{ padding: '0.5rem 0.6rem', fontSize: '0.78rem' }}
+                style={{
+                  padding: '0.45rem 0.6rem',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#94a3b8',
+                  backgroundColor: '#1e293b',
+                  border: '1px solid #334155',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
                 title="View Public Site"
               >
                 <ArrowUpRight size={14} />
@@ -534,29 +554,49 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
         {/* TOP HEADER */}
         <header style={{
           height: '68px',
-          borderBottom: '1.5px solid #ede9fe',
+          borderBottom: '1px solid #e2e8f0',
           backgroundColor: '#ffffff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 2rem',
+          padding: '0 clamp(1rem, 3vw, 2rem)',
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          boxShadow: '0 1px 3px rgba(124, 58, 237, 0.04)'
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)'
         }}>
-          {/* Breadcrumb / Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <span style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Admin</span>
-            <ChevronRight size={14} color="#a79cb8" />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1e1035', textTransform: 'capitalize' }}>
-              {activeTab}
-            </span>
+          {/* Left section: Hamburger (mobile) + Breadcrumb */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button
+              onClick={() => setIsMobileSidebarOpen(true)}
+              className="admin-mobile-toggle"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#0f172a',
+                cursor: 'pointer',
+                padding: '0.4rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              aria-label="Open navigation sidebar"
+            >
+              <Menu size={22} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="hide-on-compact-mobile" style={{ fontSize: '0.82rem', color: '#64748b' }}>Admin Portal</span>
+              <ChevronRight size={14} color="#94a3b8" className="hide-on-compact-mobile" />
+              <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', textTransform: 'capitalize' }}>
+                {activeTab === 'careerAssessment' ? 'Career Assessment' : activeTab}
+              </span>
+            </div>
           </div>
 
           {/* Right Header Actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            {/* Live Backend Status Indicator */}
+            {/* Live Backend Status */}
             <div
               onClick={checkBackendHealth}
               title="Click to refresh connection status"
@@ -583,28 +623,31 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                 fontWeight: 600,
                 color: serverHealth.status === 'online' ? '#059669' : '#e11d48'
               }}>
-                {serverHealth.status === 'online' ? 'Backend Online (Port 5000)' : 'Backend Offline'}
+                {serverHealth.status === 'online' ? 'API Online' : 'API Offline'}
               </span>
-              <RefreshCw size={12} className={isRefreshingHealth ? 'spinner' : ''} color="#7c6f93" />
+              <RefreshCw size={12} className={isRefreshingHealth ? 'spinner' : ''} color="#64748b" />
             </div>
 
+            {/* Theme Toggle (Light / Dark) */}
+            <ThemeToggle compact />
+
             {/* Quick Search */}
-            <div style={{ position: 'relative' }}>
-              <Search size={16} color="#7c6f93" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
+            <div className="hide-on-compact-mobile" style={{ position: 'relative' }}>
+              <Search size={16} color="#94a3b8" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
               <input
                 type="text"
-                placeholder="Search colleges, courses..."
+                placeholder="Search portal records..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
-                  backgroundColor: '#f5f3ff',
-                  border: '1px solid #ede9fe',
+                  backgroundColor: '#f1f5f9',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '20px',
                   padding: '0.4rem 1rem 0.4rem 2.2rem',
                   fontSize: '0.8rem',
-                  color: '#1e1035',
+                  color: '#0f172a',
                   outline: 'none',
-                  width: '220px'
+                  width: 'clamp(140px, 18vw, 220px)'
                 }}
               />
             </div>
@@ -612,145 +655,212 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
         </header>
 
         {/* MAIN BODY VIEW */}
-        <main style={{ padding: '2rem', flex: 1, overflowY: 'auto' }}>
+        <main style={{ padding: 'clamp(1rem, 3vw, 2rem)', flex: 1, overflowY: 'auto' }}>
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div>
-              {/* Royal Violet Welcome Banner */}
+              {/* Royal Blue / Deep Navy Gradient Hero Card */}
               <div style={{
-                padding: '1.75rem 2rem',
+                padding: '2rem 2.25rem',
                 marginBottom: '2rem',
-                borderRadius: 'var(--radius-lg)',
-                background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 60%, #4c1d95 100%)',
+                borderRadius: '16px',
+                background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%)',
                 color: '#ffffff',
-                boxShadow: '0 10px 25px -5px rgba(124, 58, 237, 0.35)',
+                boxShadow: '0 10px 25px -5px rgba(37, 99, 235, 0.25)',
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: 'center'
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '1.5rem'
               }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ffffff' }}>
                       Welcome back, {admin?.name || 'Administrator'}
                     </h2>
-                    <Sparkles size={20} color="#fef08a" />
+                    <Sparkles size={20} color="#67e8f9" />
                   </div>
-                  <p style={{ color: 'rgba(255, 255, 255, 0.85)', fontSize: '0.9rem', maxWidth: '600px' }}>
-                    Here is the operational overview for the DISHA platform. All higher secondary guidance algorithms, institution catalogs, and counseling services are active.
+                  <p style={{ color: '#cbd5e1', fontSize: '0.92rem', maxWidth: '620px', lineHeight: 1.5 }}>
+                    Real-time administrative control center for DISHA higher secondary guidance, institution directories, and counseling services.
                   </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <span style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.35rem',
-                    padding: '0.3rem 0.75rem',
+                    gap: '0.45rem',
+                    padding: '0.35rem 0.85rem',
                     borderRadius: '9999px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
                     color: '#ffffff',
-                    fontSize: '0.75rem',
+                    fontSize: '0.78rem',
                     fontWeight: 600,
-                    backdropFilter: 'blur(8px)'
+                    backdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)'
                   }}>
-                    MongoDB Connected
+                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#34d399' }} />
+                    Live MongoDB Sync
                   </span>
-                  <p style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.75)', marginTop: '0.35rem' }}>Database: cluster1.ymzl3kr.mongodb.net</p>
+                  <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.4rem' }}>
+                    Database: cluster1.ymzl3kr.mongodb.net
+                  </p>
                 </div>
               </div>
 
-              {/* 4 Metric Cards */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-                gap: '1.25rem',
-                marginBottom: '2rem'
-              }}>
-                <div className="glass-panel glass-panel-hover" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7c6f93' }}>Students Guided</span>
-                    <div style={{ padding: '0.4rem', borderRadius: '10px', backgroundColor: '#f5f3ff', color: '#7c3aed' }}>
+              {/* 4 DYNAMIC METRIC CARDS */}
+              <div className="disha-kpi-grid">
+                {/* Metric 1: Registered Students */}
+                <div className="admin-card disha-kpi-card">
+                  <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
+                    <span className="disha-kpi-label" style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Registered Students</span>
+                    <div className="disha-kpi-icon-wrap" style={{ padding: '0.45rem', borderRadius: '10px', backgroundColor: '#eff6ff', color: '#2563eb' }}>
                       <Users size={18} />
                     </div>
                   </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1e1035', marginBottom: '0.3rem' }}>3,420</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
-                    <TrendingUp size={14} /> +18.4% from last month
+                  <div className="disha-kpi-value" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.3rem' }}>
+                    {isSummaryLoading ? '...' : summary.registeredStudents}
+                  </div>
+                  <div className="disha-kpi-subtext" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
+                    <TrendingUp size={14} /> Live registered student accounts
                   </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7c6f93' }}>Verified Institutions</span>
-                    <div style={{ padding: '0.4rem', borderRadius: '10px', backgroundColor: '#ecfdf5', color: '#059669' }}>
+                {/* Metric 2: Verified Institutions */}
+                <div className="admin-card disha-kpi-card">
+                  <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
+                    <span className="disha-kpi-label" style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Institutions</span>
+                    <div className="disha-kpi-icon-wrap" style={{ padding: '0.45rem', borderRadius: '10px', backgroundColor: '#f0fdfa', color: '#0d9488' }}>
                       <Building2 size={18} />
                     </div>
                   </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1e1035', marginBottom: '0.3rem' }}>148</div>
-                  <div style={{ fontSize: '0.75rem', color: '#7c6f93' }}>Engineering, Medical & Arts</div>
+                  <div className="disha-kpi-value" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.3rem' }}>
+                    {isSummaryLoading ? '...' : `${summary.verifiedColleges} / ${summary.totalColleges}`}
+                  </div>
+                  <div className="disha-kpi-subtext" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Verified / Total active institutions
+                  </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7c6f93' }}>Course Roadmaps</span>
-                    <div style={{ padding: '0.4rem', borderRadius: '10px', backgroundColor: '#fffbeb', color: '#d97706' }}>
+                {/* Metric 3: Available Courses */}
+                <div className="admin-card disha-kpi-card">
+                  <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
+                    <span className="disha-kpi-label" style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Available Courses</span>
+                    <div className="disha-kpi-icon-wrap" style={{ padding: '0.45rem', borderRadius: '10px', backgroundColor: '#eff6ff', color: '#2563eb' }}>
                       <BookOpen size={18} />
                     </div>
                   </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1e1035', marginBottom: '0.3rem' }}>420+</div>
-                  <div style={{ fontSize: '0.75rem', color: '#7c6f93' }}>Degree, Diploma & Integrated</div>
+                  <div className="disha-kpi-value" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.3rem' }}>
+                    {isSummaryLoading ? '...' : summary.availableCourses}
+                  </div>
+                  <div className="disha-kpi-subtext" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Curated undergraduate pathways
+                  </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7c6f93' }}>Entrance Exam Alerts</span>
-                    <div style={{ padding: '0.4rem', borderRadius: '10px', backgroundColor: '#fff1f2', color: '#e11d48' }}>
+                {/* Metric 4: Upcoming Exams */}
+                <div className="admin-card disha-kpi-card">
+                  <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
+                    <span className="disha-kpi-label" style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Entrance Exams</span>
+                    <div className="disha-kpi-icon-wrap" style={{ padding: '0.45rem', borderRadius: '10px', backgroundColor: '#fffbeb', color: '#d97706' }}>
                       <FileText size={18} />
                     </div>
                   </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1e1035', marginBottom: '0.3rem' }}>32</div>
-                  <div style={{ fontSize: '0.75rem', color: '#d97706' }}>KEAM, NEET, JEE, CUET</div>
+                  <div className="disha-kpi-value" style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.3rem' }}>
+                    {isSummaryLoading ? '...' : `${summary.upcomingExams} / ${summary.totalExams}`}
+                  </div>
+                  <div className="disha-kpi-subtext" style={{ fontSize: '0.75rem', color: '#d97706', fontWeight: 600 }}>
+                    Active & upcoming exam deadlines
+                  </div>
                 </div>
               </div>
 
-              {/* Table of Recent Student Inquiries */}
-              <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              {/* DYNAMIC RECENT INQUIRIES TABLE */}
+              <div className="admin-card" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1e1035' }}>Recent Higher Ed Inquiries</h3>
-                    <p style={{ fontSize: '0.78rem', color: '#7c6f93' }}>Students awaiting counseling feedback and college cutoff assessment</p>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a' }}>Recent Counseling Inquiries</h3>
+                    <p style={{ fontSize: '0.8rem', color: '#64748b' }}>Direct student requests saved in MongoDB support database</p>
                   </div>
-                  <button className="btn-secondary" style={{ fontSize: '0.8rem', padding: '0.4rem 0.85rem' }}>
-                    View All Inquiries
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button
+                      onClick={fetchSummary}
+                      className="btn-secondary"
+                      style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+                    >
+                      <RefreshCw size={13} className={isSummaryLoading ? 'spinner' : ''} />
+                      Refresh
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('inquiries')}
+                      style={{
+                        backgroundColor: '#2563eb',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        padding: '0.45rem 0.85rem',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Manage All Inquiries
+                    </button>
+                  </div>
                 </div>
 
-                <div style={{ overflowX: 'auto' }}>
+                <div className="disha-table-responsive">
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                     <thead>
-                      <tr style={{ borderBottom: '1.5px solid #ede9fe', color: '#7c6f93', backgroundColor: '#faf5ff' }}>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>ID</th>
+                      <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', backgroundColor: '#f8fafc' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Inquiry Title</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Student Name</th>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Email / Contact</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Preferred Stream</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Target College</th>
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Status</th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>Timestamp</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {recentInquiries.map((inq) => (
-                        <tr key={inq.id} style={{ borderBottom: '1px solid #ede9fe', transition: 'background 0.2s' }}>
-                          <td style={{ padding: '0.85rem 1rem', color: '#7c3aed', fontWeight: 600 }}>{inq.id}</td>
-                          <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#1e1035' }}>{inq.student}</td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.stream}</td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.targetCollege}</td>
-                          <td style={{ padding: '0.85rem 1rem' }}>
-                            <span className={`badge ${inq.status === 'Guided' ? 'badge-emerald' : inq.status === 'In Review' ? 'badge-amber' : 'badge-violet'}`}>
-                              {inq.status}
-                            </span>
+                      {summary.recentInquiries && summary.recentInquiries.length > 0 ? (
+                        summary.recentInquiries.map((inq) => (
+                          <tr key={inq._id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background 0.2s' }}>
+                            <td style={{ padding: '0.85rem 1rem', fontWeight: 600, color: '#0f172a' }}>
+                              {inq.title || 'Counseling Guidance'}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#2563eb' }}>
+                              {inq.studentName || (inq.student && inq.student.name) || 'Anonymous Student'}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', color: '#64748b', fontSize: '0.8rem' }}>
+                              {inq.studentEmail || (inq.student && inq.student.email) || 'N/A'}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', color: '#334155' }}>
+                              {inq.preferredStream || 'General Higher Ed'}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem', color: '#334155' }}>
+                              {inq.targetCollege || 'Any Top Institution'}
+                            </td>
+                            <td style={{ padding: '0.85rem 1rem' }}>
+                              <span style={{
+                                padding: '0.2rem 0.6rem',
+                                borderRadius: '9999px',
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                backgroundColor: inq.status === 'Guided' || inq.status === 'Resolved' ? '#ecfdf5' : inq.status === 'In Review' ? '#eff6ff' : '#fffbeb',
+                                color: inq.status === 'Guided' || inq.status === 'Resolved' ? '#059669' : inq.status === 'In Review' ? '#2563eb' : '#d97706',
+                                border: `1px solid ${inq.status === 'Guided' || inq.status === 'Resolved' ? '#a7f3d0' : inq.status === 'In Review' ? '#bfdbfe' : '#fde68a'}`
+                              }}>
+                                {inq.status || 'Pending'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+                            No counseling inquiries submitted yet.
                           </td>
-                          <td style={{ padding: '0.85rem 1rem', color: '#7c6f93', fontSize: '0.78rem' }}>{inq.date}</td>
                         </tr>
-                      ))}
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -761,157 +871,273 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
           {/* TAB 2: COLLEGES */}
           {activeTab === 'colleges' && (
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Higher Education Institutions</h2>
-                  <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Verified government, autonomous, and private partner colleges</p>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a' }}>Higher Education Institutions</h2>
+                  <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Live MongoDB institution directory for undergraduate admissions</p>
                 </div>
-                <button className="btn-primary" style={{ fontSize: '0.85rem', padding: '0.6rem 1rem' }}>
-                  + Add New College
-                </button>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <button
+                    onClick={fetchColleges}
+                    className="btn-secondary"
+                    style={{ fontSize: '0.85rem', padding: '0.5rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+                  >
+                    <RefreshCw size={14} className={isCollegesLoading ? 'spinner' : ''} />
+                    Refresh
+                  </button>
+                  <button
+                    onClick={() => setIsAddCollegeModalOpen(true)}
+                    style={{
+                      backgroundColor: '#2563eb',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      padding: '0.5rem 1rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.4rem'
+                    }}
+                  >
+                    <Plus size={16} /> Add New College
+                  </button>
+                </div>
               </div>
 
-              <div style={{ display: 'grid', gap: '1rem' }}>
-                {collegesList.map((college) => (
-                  <div key={college.id} className="glass-panel glass-panel-hover" style={{
-                    padding: '1.25rem 1.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                      <div style={{
-                        width: '46px',
-                        height: '46px',
-                        borderRadius: '12px',
-                        backgroundColor: '#f5f3ff',
-                        border: '1px solid #ddd6fe',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#7c3aed'
-                      }}>
-                        <Building2 size={24} />
-                      </div>
-                      <div>
-                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.2rem' }}>{college.name}</h4>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.78rem', color: '#7c6f93' }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                            <MapPin size={13} /> {college.location}
-                          </span>
-                          <span>•</span>
-                          <span>{college.type}</span>
+              {isCollegesLoading ? (
+                <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+                  <RefreshCw size={24} className="spinner" style={{ margin: '0 auto 0.75rem' }} />
+                  Loading colleges from database...
+                </div>
+              ) : colleges.length > 0 ? (
+                <div style={{ display: 'grid', gap: '1rem' }}>
+                  {colleges.map((college) => (
+                    <div key={college._id} className="admin-card" style={{
+                      padding: '1.25rem 1.5rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '1rem'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                        <div style={{
+                          width: '46px',
+                          height: '46px',
+                          borderRadius: '12px',
+                          backgroundColor: '#eff6ff',
+                          border: '1px solid #bfdbfe',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#2563eb'
+                        }}>
+                          <Building2 size={24} />
+                        </div>
+                        <div>
+                          <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.2rem' }}>
+                            {college.name}
+                          </h4>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.78rem', color: '#64748b' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                              <MapPin size={13} /> {typeof college.location === 'object' && college.location !== null ? (college.location.address || college.district || college.city || 'Kerala') : (college.district || college.location || college.city || 'Kerala')}
+                            </span>
+                            <span>•</span>
+                            <span>{college.type || 'Higher Education'}</span>
+                            {college.establishedYear && (
+                              <>
+                                <span>•</span>
+                                <span>Est. {college.establishedYear}</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span className="badge badge-violet">NAAC: {college.naac}</span>
-                      <span className="badge badge-emerald">{college.rank}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <span style={{
+                          padding: '0.25rem 0.65rem',
+                          borderRadius: '6px',
+                          backgroundColor: '#f0fdfa',
+                          color: '#0d9488',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          border: '1px solid #99f6e4'
+                        }}>
+                          NAAC: {college.naacGrade || 'Accredited'}
+                        </span>
+                        <span style={{
+                          padding: '0.25rem 0.65rem',
+                          borderRadius: '6px',
+                          backgroundColor: college.verificationStatus === 'Verified' ? '#ecfdf5' : '#fffbeb',
+                          color: college.verificationStatus === 'Verified' ? '#059669' : '#d97706',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          border: `1px solid ${college.verificationStatus === 'Verified' ? '#a7f3d0' : '#fde68a'}`
+                        }}>
+                          {college.verificationStatus || 'Active'}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="admin-card" style={{ padding: '3rem', textAlign: 'center', color: '#64748b' }}>
+                  No colleges found in database.
+                </div>
+              )}
             </div>
           )}
 
           {/* TAB 3: CATEGORIES */}
-          {activeTab === 'categories' && (
-            <CategoriesTab />
-          )}
+          {activeTab === 'categories' && <CategoriesTab />}
 
           {/* TAB: COURSES */}
-          {activeTab === 'courses' && (
-            <CoursesTab />
-          )}
+          {activeTab === 'courses' && <CoursesTab />}
 
           {/* TAB: ENTRANCE EXAMS */}
-          {activeTab === 'entranceExams' && (
-            <EntranceExamsTab />
-          )}
+          {activeTab === 'entranceExams' && <EntranceExamsTab />}
 
           {/* TAB: STUDENTS */}
-          {activeTab === 'students' && (
-            <StudentsTab />
-          )}
+          {activeTab === 'students' && <StudentsTab />}
 
           {/* TAB: NOTIFICATIONS */}
-          {activeTab === 'notifications' && (
-            <NotificationsTab />
-          )}
+          {activeTab === 'notifications' && <NotificationsTab />}
 
           {/* TAB: CAREER ASSESSMENT QUESTIONS */}
-          {activeTab === 'careerAssessment' && (
-            <CareerAssessmentQuestionsTab />
-          )}
-
-
-
+          {activeTab === 'careerAssessment' && <CareerAssessmentQuestionsTab />}
 
           {/* TAB 4: INQUIRIES */}
           {activeTab === 'inquiries' && (
             <div>
-              <div style={{ marginBottom: '1.5rem' }}>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>Student Counseling Inquiries</h2>
-                <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Direct requests submitted by higher secondary students</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a' }}>Student Counseling Inquiries</h2>
+                  <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Direct counseling and admission requests from students</p>
+                </div>
+                <button
+                  onClick={fetchInquiries}
+                  className="btn-secondary"
+                  style={{ fontSize: '0.85rem', padding: '0.5rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+                >
+                  <RefreshCw size={14} className={isInquiriesLoading ? 'spinner' : ''} />
+                  Refresh Inquiries
+                </button>
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+              <div className="admin-card" style={{ padding: '1.75rem' }}>
+                <div className="disha-table-responsive">
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1.5px solid #ede9fe', color: '#7c6f93', backgroundColor: '#faf5ff' }}>
-                      <th style={{ padding: '0.75rem 1rem' }}>ID</th>
+                    <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', backgroundColor: '#f8fafc' }}>
                       <th style={{ padding: '0.75rem 1rem' }}>Student Name</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Stream</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Target College</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Email / Phone</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Title & Description</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Target College / Course</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Status</th>
                       <th style={{ padding: '0.75rem 1rem' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {recentInquiries.map((inq) => (
-                      <tr key={inq.id} style={{ borderBottom: '1px solid #ede9fe' }}>
-                        <td style={{ padding: '0.85rem 1rem', color: '#7c3aed', fontWeight: 600 }}>{inq.id}</td>
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#1e1035' }}>{inq.student}</td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.stream}</td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#5b5273' }}>{inq.targetCollege}</td>
-                        <td style={{ padding: '0.85rem 1rem' }}>
-                          <span className={`badge ${inq.status === 'Guided' ? 'badge-emerald' : inq.status === 'In Review' ? 'badge-amber' : 'badge-violet'}`}>
-                            {inq.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '0.85rem 1rem' }}>
-                          <button className="btn-secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}>
-                            Respond
-                          </button>
+                    {inquiries.length > 0 ? (
+                      inquiries.map((inq) => (
+                        <tr key={inq._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#0f172a' }}>
+                            {inq.studentName || (inq.student && inq.student.name) || 'Anonymous'}
+                          </td>
+                          <td style={{ padding: '0.85rem 1rem', color: '#64748b', fontSize: '0.8rem' }}>
+                            <div>{inq.studentEmail || (inq.student && inq.student.email) || 'N/A'}</div>
+                            {inq.studentPhone && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{inq.studentPhone}</div>}
+                          </td>
+                          <td style={{ padding: '0.85rem 1rem', maxWidth: '300px' }}>
+                            <div style={{ fontWeight: 600, color: '#0f172a' }}>{inq.title}</div>
+                            <div style={{ fontSize: '0.75rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {inq.description}
+                            </div>
+                          </td>
+                          <td style={{ padding: '0.85rem 1rem', color: '#334155' }}>
+                            <div>{inq.targetCollege || 'Any'}</div>
+                            <div style={{ fontSize: '0.75rem', color: '#2563eb' }}>{inq.targetCourse || inq.preferredStream || ''}</div>
+                          </td>
+                          <td style={{ padding: '0.85rem 1rem' }}>
+                            <span style={{
+                              padding: '0.2rem 0.6rem',
+                              borderRadius: '9999px',
+                              fontSize: '0.75rem',
+                              fontWeight: 600,
+                              backgroundColor: inq.status === 'Guided' || inq.status === 'Resolved' ? '#ecfdf5' : inq.status === 'In Review' ? '#eff6ff' : '#fffbeb',
+                              color: inq.status === 'Guided' || inq.status === 'Resolved' ? '#059669' : inq.status === 'In Review' ? '#2563eb' : '#d97706',
+                              border: `1px solid ${inq.status === 'Guided' || inq.status === 'Resolved' ? '#a7f3d0' : inq.status === 'In Review' ? '#bfdbfe' : '#fde68a'}`
+                            }}>
+                              {inq.status}
+                            </span>
+                          </td>
+                          <td style={{ padding: '0.85rem 1rem' }}>
+                            <button
+                              onClick={() => {
+                                setSelectedInquiry(inq);
+                                setNewStatus(inq.status);
+                                setReplyNotes(inq.adminNotes || '');
+                              }}
+                              style={{
+                                padding: '0.35rem 0.75rem',
+                                fontSize: '0.78rem',
+                                fontWeight: 600,
+                                backgroundColor: '#2563eb',
+                                color: '#ffffff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              Update Status
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+                          No inquiries found.
                         </td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </table>
               </div>
             </div>
+          </div>
           )}
 
           {/* TAB 5: SYSTEM HEALTH */}
           {activeTab === 'health' && (
             <div>
               <div style={{ marginBottom: '1.5rem' }}>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>System Health & API Diagnostics</h2>
-                <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>Live verification of backend connectivity, database status, and JWT security</p>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a' }}>System Health & API Diagnostics</h2>
+                <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Live verification of backend connectivity, database status, and JWT security</p>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 {/* Node Backend Status Card */}
-                <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                <div className="admin-card" style={{ padding: '1.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e1035' }}>Node / Express Server</h3>
-                    <span className={`badge ${serverHealth.status === 'online' ? 'badge-emerald' : 'badge-rose'}`}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>Node / Express Server</h3>
+                    <span style={{
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      backgroundColor: serverHealth.status === 'online' ? '#ecfdf5' : '#fff1f2',
+                      color: serverHealth.status === 'online' ? '#059669' : '#e11d48',
+                      border: `1px solid ${serverHealth.status === 'online' ? '#a7f3d0' : '#fecdd3'}`
+                    }}>
                       {serverHealth.status === 'online' ? 'Connected' : 'Unavailable'}
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '0.85rem', color: '#5b5273', marginBottom: '1.25rem', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.85rem', color: '#475569', marginBottom: '1.25rem', lineHeight: 1.7 }}>
                     <div><strong>Endpoint:</strong> <code>http://localhost:5000/api/health</code></div>
                     <div><strong>Message:</strong> {serverHealth.message}</div>
                     <div><strong>Last Pinged:</strong> {serverHealth.timestamp || 'Just now'}</div>
@@ -920,8 +1146,21 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                   <button
                     onClick={checkBackendHealth}
                     disabled={isRefreshingHealth}
-                    className="btn-primary"
-                    style={{ width: '100%', fontSize: '0.85rem', padding: '0.65rem' }}
+                    style={{
+                      width: '100%',
+                      backgroundColor: '#2563eb',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      padding: '0.65rem',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.4rem'
+                    }}
                   >
                     <RefreshCw size={14} className={isRefreshingHealth ? 'spinner' : ''} />
                     {isRefreshingHealth ? 'Pinging Server...' : 'Ping Backend API'}
@@ -929,13 +1168,23 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                 </div>
 
                 {/* MongoDB Atlas Card */}
-                <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                <div className="admin-card" style={{ padding: '1.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e1035' }}>MongoDB Atlas Cluster</h3>
-                    <span className="badge badge-emerald">Active (ReplicaSet)</span>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>MongoDB Atlas Cluster</h3>
+                    <span style={{
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      backgroundColor: '#ecfdf5',
+                      color: '#059669',
+                      border: '1px solid #a7f3d0'
+                    }}>
+                      Active (ReplicaSet)
+                    </span>
                   </div>
 
-                  <div style={{ fontSize: '0.85rem', color: '#5b5273', marginBottom: '1.25rem', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.85rem', color: '#475569', marginBottom: '1.25rem', lineHeight: 1.7 }}>
                     <div><strong>Cluster:</strong> <code>cluster1.ymzl3kr.mongodb.net</code></div>
                     <div><strong>Database:</strong> <code>disha</code></div>
                     <div><strong>Auth Role:</strong> <code>Admin (superadmin verified)</code></div>
@@ -943,12 +1192,12 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
 
                   <div style={{
                     padding: '0.65rem 0.9rem',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     backgroundColor: '#ecfdf5',
                     border: '1px solid #a7f3d0',
                     fontSize: '0.78rem',
                     color: '#059669',
-                    fontWeight: 500
+                    fontWeight: 600
                   }}>
                     ✓ Mongoose connection verified and responsive
                   </div>
@@ -957,24 +1206,34 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
             </div>
           )}
 
-          {/* TAB 6: ADMIN PROFILE (ONLY NAME, EMAIL, ROLE) */}
+          {/* TAB 6: ADMIN PROFILE */}
           {activeTab === 'profile' && (
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035' }}>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a' }}>
                     Admin Profile
                   </h2>
-                  <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>
+                  <p style={{ fontSize: '0.82rem', color: '#64748b' }}>
                     Current administrator credentials fetched from <code>GET /api/auth/me</code>
                   </p>
                 </div>
                 <button
-                  id="refresh-me-btn"
                   onClick={handleRefreshProfile}
                   disabled={isRefreshingProfile}
-                  className="btn-primary"
-                  style={{ fontSize: '0.85rem', padding: '0.65rem 1.25rem' }}
+                  style={{
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '0.65rem 1.25rem',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem'
+                  }}
                 >
                   <RefreshCw size={15} className={isRefreshingProfile ? 'spinner' : ''} />
                   {isRefreshingProfile ? 'Refreshing...' : 'Refresh Profile'}
@@ -988,7 +1247,7 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                   alignItems: 'center',
                   gap: '0.6rem',
                   padding: '0.8rem 1.2rem',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   marginBottom: '1.5rem',
                   backgroundColor: profileSyncStatus.status === 'success' ? '#ecfdf5' : '#fff1f2',
                   border: `1px solid ${profileSyncStatus.status === 'success' ? '#a7f3d0' : '#fecdd3'}`,
@@ -1001,62 +1260,71 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
                 </div>
               )}
 
-              {/* Clean Profile Card Showing ONLY Name, Email, Role */}
-              <div className="glass-panel" style={{
+              {/* Profile Card Showing Name, Email, Role */}
+              <div className="admin-card" style={{
                 maxWidth: '560px',
-                padding: '2rem',
-                backgroundColor: '#ffffff',
-                border: '1.5px solid #ede9fe',
-                borderRadius: '18px',
-                boxShadow: '0 8px 24px -4px rgba(124, 58, 237, 0.08)'
+                padding: '2.25rem'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid #ede9fe' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '2rem', paddingBottom: '1.5rem', borderBottom: '1px solid #e2e8f0' }}>
                   <div style={{
                     width: '64px',
                     height: '64px',
                     borderRadius: '50%',
-                    backgroundColor: '#7c3aed',
+                    backgroundColor: '#2563eb',
                     color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: '1.75rem',
                     fontWeight: 800,
-                    boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)'
+                    boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)'
                   }}>
                     {admin?.name ? admin.name.charAt(0).toUpperCase() : 'A'}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1e1035', marginBottom: '0.2rem' }}>
+                    <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.25rem' }}>
                       {admin?.name || 'System Administrator'}
                     </h3>
-                    <span className="badge badge-violet" style={{ fontSize: '0.75rem' }}>
+                    <span style={{
+                      padding: '0.2rem 0.6rem',
+                      borderRadius: '6px',
+                      backgroundColor: '#eff6ff',
+                      color: '#2563eb',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      border: '1px solid #bfdbfe'
+                    }}>
                       {admin?.role || 'admin'}
                     </span>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                  {/* Name */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid #ede9fe' }}>
-                    <span style={{ fontSize: '0.9rem', color: '#7c6f93', fontWeight: 600 }}>Name</span>
-                    <strong style={{ fontSize: '0.95rem', color: '#1e1035' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid #e2e8f0' }}>
+                    <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600 }}>Name</span>
+                    <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
                       {admin?.name || 'System Administrator'}
                     </strong>
                   </div>
 
-                  {/* Email */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid #ede9fe' }}>
-                    <span style={{ fontSize: '0.9rem', color: '#7c6f93', fontWeight: 600 }}>Email</span>
-                    <strong style={{ fontSize: '0.95rem', color: '#1e1035' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid #e2e8f0' }}>
+                    <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600 }}>Email</span>
+                    <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
                       {admin?.email || 'admin@disha.edu'}
                     </strong>
                   </div>
 
-                  {/* Role */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.9rem', color: '#7c6f93', fontWeight: 600 }}>Role</span>
-                    <span className="badge badge-violet" style={{ fontSize: '0.8rem', padding: '0.3rem 0.8rem' }}>
+                    <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600 }}>Role</span>
+                    <span style={{
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '6px',
+                      backgroundColor: '#eff6ff',
+                      color: '#2563eb',
+                      fontWeight: 700,
+                      fontSize: '0.8rem',
+                      border: '1px solid #bfdbfe'
+                    }}>
                       {admin?.role || 'admin'}
                     </span>
                   </div>
@@ -1066,6 +1334,271 @@ const AdminDashboard = ({ onNavigateToPublic }) => {
           )}
         </main>
       </div>
+
+      {/* MODAL: ADD NEW COLLEGE */}
+      {isAddCollegeModalOpen && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '1.5rem'
+        }}>
+          <div className="admin-card" style={{ maxWidth: '500px', width: '100%', padding: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0f172a' }}>Add Higher Education Institution</h3>
+              <button
+                onClick={() => setIsAddCollegeModalOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleCreateCollege} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                  Institution Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Government Engineering College"
+                  value={collegeFormData.name}
+                  onChange={(e) => setCollegeFormData({ ...collegeFormData, name: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                  Location / District *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Thiruvananthapuram, Kerala"
+                  value={collegeFormData.location}
+                  onChange={(e) => setCollegeFormData({ ...collegeFormData, location: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                    Type
+                  </label>
+                  <select
+                    value={collegeFormData.type}
+                    onChange={(e) => setCollegeFormData({ ...collegeFormData, type: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '0.6rem 0.85rem',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      outline: 'none'
+                    }}
+                  >
+                    <option value="Government">Government</option>
+                    <option value="Aided">Aided</option>
+                    <option value="Autonomous">Autonomous</option>
+                    <option value="Self-Financing">Self-Financing</option>
+                    <option value="Private">Private</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                    NAAC Grade
+                  </label>
+                  <select
+                    value={collegeFormData.naacGrade}
+                    onChange={(e) => setCollegeFormData({ ...collegeFormData, naacGrade: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '0.6rem 0.85rem',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      outline: 'none'
+                    }}
+                  >
+                    <option value="A++">A++</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B++">B++</option>
+                    <option value="B+">B+</option>
+                    <option value="B">B</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsAddCollegeModalOpen(false)}
+                  className="btn-secondary"
+                  style={{ padding: '0.6rem 1rem', fontSize: '0.85rem' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '0.6rem 1.25rem',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Save College
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: UPDATE INQUIRY */}
+      {selectedInquiry && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '1.5rem'
+        }}>
+          <div className="admin-card" style={{ maxWidth: '520px', width: '100%', padding: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0f172a' }}>Counseling Inquiry Response</h3>
+              <button
+                onClick={() => setSelectedInquiry(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '1.25rem' }}>
+              <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem' }}>
+                {selectedInquiry.title}
+              </div>
+              <div style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '0.5rem' }}>
+                {selectedInquiry.description}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                Student: <strong>{selectedInquiry.studentName || 'Student'}</strong> ({selectedInquiry.studentEmail || 'No email'})
+              </div>
+            </div>
+
+            <form onSubmit={handleUpdateInquiryStatus} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                  Update Status
+                </label>
+                <select
+                  value={newStatus}
+                  onChange={(e) => setNewStatus(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="In Review">In Review</option>
+                  <option value="Guided">Guided</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
+                  Admin Notes / Counseling Remarks
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Enter counseling response or internal guidance notes..."
+                  value={replyNotes}
+                  onChange={(e) => setReplyNotes(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedInquiry(null)}
+                  className="btn-secondary"
+                  style={{ padding: '0.6rem 1rem', fontSize: '0.85rem' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdatingInquiry}
+                  style={{
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '0.6rem 1.25rem',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isUpdatingInquiry ? 'Updating...' : 'Save Updates'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

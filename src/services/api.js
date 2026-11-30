@@ -305,6 +305,71 @@ export const api = {
     const queryString = query.toString();
     const endpoint = queryString ? `/admin/career-assessment/preview?${queryString}` : '/admin/career-assessment/preview';
     return request(endpoint);
+  },
+
+  /**
+   * Admin Dashboard Live Summary & Metrics
+   */
+  async getDashboardSummary() {
+    return request('/admin/dashboard/summary');
+  },
+
+  /**
+   * Admin Support Requests / Inquiries
+   */
+  async getInquiries(params = {}) {
+    const query = new URLSearchParams();
+    if (params.status) query.append('status', params.status);
+    if (params.search) query.append('search', params.search);
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    const qs = query.toString();
+    return request(qs ? `/admin/dashboard/inquiries?${qs}` : '/admin/dashboard/inquiries');
+  },
+
+  async updateInquiryStatus(id, data) {
+    return request(`/admin/dashboard/inquiries/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Live Colleges Management
+   */
+  async getColleges(params = {}) {
+    const query = new URLSearchParams();
+    if (params.search) query.append('search', params.search);
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    if (params.type) query.append('type', params.type);
+    if (params.district) query.append('district', params.district);
+    const qs = query.toString();
+    return request(qs ? `/colleges?${qs}` : '/colleges');
+  },
+
+  async getCollegeById(id) {
+    return request(`/colleges/${id}`);
+  },
+
+  async createCollege(data) {
+    return request('/colleges', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateCollege(id, data) {
+    return request(`/colleges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async deleteCollege(id) {
+    return request(`/colleges/${id}`, {
+      method: 'DELETE'
+    });
   }
 };
 

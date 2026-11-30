@@ -34,11 +34,15 @@ import AptitudeAssessment from '../../components/student/AptitudeAssessment.jsx'
 import CourseDetailsModal from '../../components/student/CourseDetailsModal.jsx';
 import CollegeDetailsModal from '../../components/student/CollegeDetailsModal.jsx';
 import LocationChangeModal from '../../components/student/LocationChangeModal.jsx';
+import ExamDetailsModal from '../../components/student/ExamDetailsModal.jsx';
+import AdmissionTicker from '../../components/common/AdmissionTicker.jsx';
+import ThemeToggle from '../../components/common/ThemeToggle.jsx';
 import studentApi from '../../services/studentApi.js';
 
 const StudentDashboard = ({ onNavigateToPublic }) => {
   const { student, logout, refreshProfile } = useStudentAuth();
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [selectedExamForModal, setSelectedExamForModal] = useState(null);
 
   // Navigation tab state
   const [activeTab, setActiveTab] = useState(() => {
@@ -319,10 +323,10 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               <GraduationCap size={22} />
             </div>
             <div style={{ whiteSpace: 'nowrap' }}>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>
                 DISHA
               </div>
-              <div style={{ fontSize: '0.68rem', fontWeight: 600, color: '#0d9488', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '2px' }}>
+              <div className="hide-on-compact-mobile" style={{ fontSize: '0.62rem', fontWeight: 600, color: '#0d9488', letterSpacing: '0.04em', textTransform: 'uppercase', marginTop: '2px' }}>
                 Student Guidance
               </div>
             </div>
@@ -481,7 +485,7 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
           </nav>
 
           {/* Right Controls: Location Indicator, Refresh, Reminders Bell & User Profile Dropdown */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
             {/* Header Location Pill */}
             <button
               onClick={() => setIsLocationModalOpen(true)}
@@ -489,13 +493,13 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.4rem 0.75rem',
+                gap: '0.35rem',
+                padding: '0.35rem 0.6rem',
                 borderRadius: '8px',
                 backgroundColor: '#eff6ff',
                 border: '1px solid #bfdbfe',
                 color: '#1e293b',
-                fontSize: '0.82rem',
+                fontSize: '0.8rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
@@ -503,11 +507,11 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
               onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#dbeafe')}
               onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#eff6ff')}
             >
-              <MapPin size={14} color="#1d4ed8" style={{ flexShrink: 0 }} />
-              <span className="hide-on-compact-mobile" style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {student?.location?.displayName || `${student?.location?.city || 'Kozhikode'}, ${student?.location?.state || 'Kerala'}`}
+              <MapPin size={13} color="#1d4ed8" style={{ flexShrink: 0 }} />
+              <span className="hide-on-compact-mobile" style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {student?.location?.city || 'Location'}
               </span>
-              <span style={{ fontSize: '0.72rem', color: '#1d4ed8', fontWeight: 700, paddingLeft: '2px' }}>
+              <span style={{ fontSize: '0.72rem', color: '#1d4ed8', fontWeight: 700 }}>
                 Change
               </span>
             </button>
@@ -567,6 +571,9 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
                 />
               )}
             </button>
+
+            {/* Theme Toggle (Light / Dark) */}
+            <ThemeToggle compact />
 
             {/* Profile Menu Trigger */}
             <div ref={userDropdownRef} style={{ position: 'relative' }}>
@@ -810,6 +817,60 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
 
             <div style={{ height: '1px', backgroundColor: '#e2e8f0', margin: '0.5rem 0' }} />
 
+            <div style={{ display: 'flex', gap: '0.5rem', padding: '0.25rem 0' }}>
+              <button
+                onClick={() => {
+                  fetchDashboardData();
+                  setMobileMenuOpen(false);
+                }}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                  padding: '0.55rem',
+                  borderRadius: '6px',
+                  border: '1px solid #e2e8f0',
+                  background: '#f8fafc',
+                  color: '#334155',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                <RefreshCw size={15} /> Refresh
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('exam-calendar');
+                  setMobileMenuOpen(false);
+                }}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                  padding: '0.55rem',
+                  borderRadius: '6px',
+                  border: '1px solid #e2e8f0',
+                  background: '#f8fafc',
+                  color: '#1d4ed8',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                <Bell size={15} /> Deadlines
+              </button>
+            </div>
+
+            <div style={{ padding: '0.4rem 0' }}>
+              <ThemeToggle showLabel style={{ width: '100%', justifyContent: 'flex-start', padding: '0.6rem 0.85rem' }} />
+            </div>
+
             <button
               onClick={handleLogout}
               style={{
@@ -830,6 +891,9 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
           </div>
         )}
       </header>
+
+      {/* Admission & Exam Announcements Ticker (Just Below Header) */}
+      <AdmissionTicker onSelectExam={(exam) => setSelectedExamForModal(exam)} />
 
       {/* =========================================================
           2. MAIN CONTENT VIEWPORT
@@ -1653,6 +1717,14 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
         <CourseDetailsModal
           course={selectedCourseForModal}
           onClose={() => setSelectedCourseForModal(null)}
+          onSelectCollege={(col) => {
+            setSelectedCourseForModal(null);
+            setSelectedCollegeForModal(col);
+          }}
+          onCompareCollege={(col) => {
+            handleToggleCompare(col);
+          }}
+          comparisonList={comparisonList}
           onExploreColleges={() => {
             setSelectedCourseForModal(null);
             setActiveTab('colleges');
@@ -1683,6 +1755,15 @@ const StudentDashboard = ({ onNavigateToPublic }) => {
         }}
         title="Manage Your Preferred Location"
       />
+
+      {/* Exam Details Modal from Ticker */}
+      {selectedExamForModal && (
+        <ExamDetailsModal
+          exam={selectedExamForModal}
+          isOpen={!!selectedExamForModal}
+          onClose={() => setSelectedExamForModal(null)}
+        />
+      )}
 
     </div>
   );

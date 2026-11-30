@@ -290,14 +290,14 @@ const CareerAssessmentQuestionsTab = () => {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1e1035' }}>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a' }}>
               Career Assessment Questions
             </h2>
-            <span className="badge badge-violet" style={{ fontSize: '0.72rem' }}>
+            <span className="badge badge-blue" style={{ fontSize: '0.72rem' }}>
               Undergraduate Discovery v2.0
             </span>
           </div>
-          <p style={{ fontSize: '0.82rem', color: '#7c6f93' }}>
+          <p style={{ fontSize: '0.82rem', color: '#64748b' }}>
             Manage the Plus Two course-discovery questions, recommendation tags, and publication state.
           </p>
         </div>
@@ -357,33 +357,37 @@ const CareerAssessmentQuestionsTab = () => {
       </div>
 
       {/* Metrics Row */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: '1rem'
-      }}>
-        <div className="glass-panel" style={{ padding: '1.15rem 1.35rem', backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #ede9fe' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#7c6f93', textTransform: 'uppercase' }}>Total Questions</span>
-          <h3 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1e1035', marginTop: '0.35rem' }}>{metrics.total}</h3>
-          <span style={{ fontSize: '0.72rem', color: '#6d28d9' }}>Career Discovery Catalog</span>
+      <div className="disha-kpi-grid" style={{ marginBottom: '1.5rem' }}>
+        <div className="glass-panel disha-kpi-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Total Questions</span>
+          </div>
+          <h3 className="disha-kpi-value" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', margin: '0.35rem 0 0.2rem 0' }}>{metrics.total}</h3>
+          <span className="disha-kpi-subtext" style={{ fontSize: '0.72rem', color: '#1d4ed8' }}>Career Discovery Catalog</span>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.15rem 1.35rem', backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #d1fae5' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#059669', textTransform: 'uppercase' }}>Published & Live</span>
-          <h3 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#059669', marginTop: '0.35rem' }}>{metrics.published}</h3>
-          <span style={{ fontSize: '0.72rem', color: '#059669' }}>Active in Student Portal</span>
+        <div className="glass-panel disha-kpi-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#059669', textTransform: 'uppercase' }}>Published & Live</span>
+          </div>
+          <h3 className="disha-kpi-value" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#059669', margin: '0.35rem 0 0.2rem 0' }}>{metrics.published}</h3>
+          <span className="disha-kpi-subtext" style={{ fontSize: '0.72rem', color: '#059669' }}>Active in Student Portal</span>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.15rem 1.35rem', backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #fef3c7' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#d97706', textTransform: 'uppercase' }}>Draft Questions</span>
-          <h3 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#d97706', marginTop: '0.35rem' }}>{metrics.draft}</h3>
-          <span style={{ fontSize: '0.72rem', color: '#b45309' }}>Hidden from Students</span>
+        <div className="glass-panel disha-kpi-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#d97706', textTransform: 'uppercase' }}>Draft Questions</span>
+          </div>
+          <h3 className="disha-kpi-value" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#d97706', margin: '0.35rem 0 0.2rem 0' }}>{metrics.draft}</h3>
+          <span className="disha-kpi-subtext" style={{ fontSize: '0.72rem', color: '#b45309' }}>Hidden from Students</span>
         </div>
 
-        <div className="glass-panel" style={{ padding: '1.15rem 1.35rem', backgroundColor: '#ffffff', borderRadius: '14px', border: '1px solid #f1f5f9' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Archived</span>
-          <h3 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#64748b', marginTop: '0.35rem' }}>{metrics.archived}</h3>
-          <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Inactive</span>
+        <div className="glass-panel disha-kpi-card" style={{ backgroundColor: '#ffffff', borderRadius: '14px' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Archived</span>
+          </div>
+          <h3 className="disha-kpi-value" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#64748b', margin: '0.35rem 0 0.2rem 0' }}>{metrics.archived}</h3>
+          <span className="disha-kpi-subtext" style={{ fontSize: '0.72rem', color: '#64748b' }}>Inactive</span>
         </div>
       </div>
 
@@ -411,7 +415,7 @@ const CareerAssessmentQuestionsTab = () => {
         padding: '0.9rem 1.25rem',
         backgroundColor: '#ffffff',
         borderRadius: '14px',
-        border: '1px solid #ede9fe',
+        border: '1px solid #e2e8f0',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
@@ -419,7 +423,7 @@ const CareerAssessmentQuestionsTab = () => {
         gap: '1rem'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#7c6f93' }}>Status:</span>
+          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>Status:</span>
           {['all', 'published', 'draft', 'archived'].map((st) => (
             <button
               key={st}
@@ -428,9 +432,9 @@ const CareerAssessmentQuestionsTab = () => {
                 fontSize: '0.76rem',
                 padding: '0.35rem 0.75rem',
                 borderRadius: '8px',
-                border: statusFilter === st ? '1px solid #7c3aed' : '1px solid #e2e8f0',
-                backgroundColor: statusFilter === st ? '#f5f3ff' : '#ffffff',
-                color: statusFilter === st ? '#7c3aed' : '#64748b',
+                border: statusFilter === st ? '1px solid #2563eb' : '1px solid #e2e8f0',
+                backgroundColor: statusFilter === st ? '#eff6ff' : '#ffffff',
+                color: statusFilter === st ? '#2563eb' : '#64748b',
                 fontWeight: statusFilter === st ? 700 : 500,
                 cursor: 'pointer',
                 textTransform: 'capitalize'
@@ -443,7 +447,7 @@ const CareerAssessmentQuestionsTab = () => {
 
         <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div style={{ position: 'relative' }}>
-            <Search size={14} color="#7c6f93" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
+            <Search size={14} color="#64748b" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               placeholder="Search question text..."
@@ -488,21 +492,21 @@ const CareerAssessmentQuestionsTab = () => {
         padding: '0',
         backgroundColor: '#ffffff',
         borderRadius: '16px',
-        border: '1px solid #ede9fe',
+        border: '1px solid #e2e8f0',
         overflow: 'hidden'
       }}>
         {loading ? (
-          <div style={{ padding: '3.5rem', textAlign: 'center', color: '#7c6f93' }}>
-            <RefreshCw size={24} className="spinner" style={{ margin: '0 auto 0.75rem auto', color: '#7c3aed' }} />
+          <div style={{ padding: '3.5rem', textAlign: 'center', color: '#64748b' }}>
+            <RefreshCw size={24} className="spinner" style={{ margin: '0 auto 0.75rem auto', color: '#2563eb' }} />
             <p style={{ fontSize: '0.88rem' }}>Loading Career Discovery questions...</p>
           </div>
         ) : questions.length === 0 ? (
           <div style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
             <HelpCircle size={40} color="#cbd5e1" style={{ margin: '0 auto 1rem auto' }} />
-            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
               No Career Discovery Questions Found
             </h4>
-            <p style={{ fontSize: '0.82rem', color: '#7c6f93', maxWidth: '420px', margin: '0 auto 1.25rem auto' }}>
+            <p style={{ fontSize: '0.82rem', color: '#64748b', maxWidth: '420px', margin: '0 auto 1.25rem auto' }}>
               {statusFilter !== 'all'
                 ? `No questions match the "${statusFilter}" filter. Try switching back to all.`
                 : 'Get started by creating your first question or publishing the initial question set.'}
@@ -516,11 +520,12 @@ const CareerAssessmentQuestionsTab = () => {
             </button>
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
+          <div className="disha-table-responsive">
+<table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{
                 backgroundColor: '#f8fafc',
-                borderBottom: '1px solid #ede9fe',
+                borderBottom: '1px solid #e2e8f0',
                 color: '#64748b',
                 fontWeight: 700,
                 fontSize: '0.74rem',
@@ -546,14 +551,14 @@ const CareerAssessmentQuestionsTab = () => {
                   }}
                 >
                   {/* Order */}
-                  <td style={{ padding: '0.9rem 1rem', fontWeight: 700, color: '#7c3aed' }}>
+                  <td style={{ padding: '0.9rem 1rem', fontWeight: 700, color: '#2563eb' }}>
                     <span style={{
                       display: 'inline-block',
                       width: '26px',
                       height: '26px',
                       lineHeight: '26px',
                       borderRadius: '50%',
-                      backgroundColor: '#f5f3ff',
+                      backgroundColor: '#eff6ff',
                       textAlign: 'center',
                       fontSize: '0.76rem'
                     }}>
@@ -567,7 +572,7 @@ const CareerAssessmentQuestionsTab = () => {
                       {q.questionText}
                     </p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                      <span className="badge badge-violet" style={{ fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
+                      <span className="badge badge-blue" style={{ fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
                         {q.category || q.section}
                       </span>
                       <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>•</span>
@@ -719,6 +724,7 @@ const CareerAssessmentQuestionsTab = () => {
               ))}
             </tbody>
           </table>
+</div>
         )}
       </div>
 
@@ -756,17 +762,17 @@ const CareerAssessmentQuestionsTab = () => {
             {/* Modal Header */}
             <div style={{
               padding: '1.25rem 1.75rem',
-              borderBottom: '1px solid #ede9fe',
+              borderBottom: '1px solid #e2e8f0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               backgroundColor: '#fbfbfe'
             }}>
               <div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1e1035' }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
                   {editingQuestion ? 'Edit Career Assessment Question' : 'Create New Assessment Question'}
                 </h3>
-                <p style={{ fontSize: '0.78rem', color: '#7c6f93' }}>
+                <p style={{ fontSize: '0.78rem', color: '#64748b' }}>
                   Configured questions and recommendation tags drive DISHA's course match engine.
                 </p>
               </div>
@@ -788,7 +794,7 @@ const CareerAssessmentQuestionsTab = () => {
               <div style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 {/* Question Text */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                     Question Prompt / Text <span style={{ color: '#e11d48' }}>*</span>
                   </label>
                   <textarea
@@ -812,7 +818,7 @@ const CareerAssessmentQuestionsTab = () => {
                 {/* Section & Category */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                       Assessment Section
                     </label>
                     <select
@@ -842,7 +848,7 @@ const CareerAssessmentQuestionsTab = () => {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                       Answer Selection Type
                     </label>
                     <select
@@ -863,7 +869,7 @@ const CareerAssessmentQuestionsTab = () => {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                       Publication Status
                     </label>
                     <select
@@ -888,7 +894,7 @@ const CareerAssessmentQuestionsTab = () => {
                 {/* Display Order */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <div style={{ width: '120px' }}>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                       Sequence Order
                     </label>
                     <input
@@ -907,7 +913,7 @@ const CareerAssessmentQuestionsTab = () => {
                   </div>
 
                   <div style={{ flex: 1 }}>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
                       Category Tag / Header
                     </label>
                     <input
@@ -926,13 +932,13 @@ const CareerAssessmentQuestionsTab = () => {
                 </div>
 
                 {/* Options Builder with Recommendation Tags */}
-                <div style={{ borderTop: '1px solid #ede9fe', paddingTop: '1.25rem' }}>
+                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1.25rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                     <div>
-                      <h4 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e1035' }}>
+                      <h4 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a' }}>
                         Answer Options & Recommendation Tags
                       </h4>
-                      <p style={{ fontSize: '0.74rem', color: '#7c6f93' }}>
+                      <p style={{ fontSize: '0.74rem', color: '#64748b' }}>
                         Assign recommendation tags (e.g. <code>#technology</code>, <code>#btech</code>, <code>#pcm</code>, <code>#pharmacy</code>, <code>#bba</code>) to guide candidate matching.
                       </p>
                     </div>
@@ -1018,11 +1024,11 @@ const CareerAssessmentQuestionsTab = () => {
                                   gap: '0.25rem',
                                   fontSize: '0.7rem',
                                   fontWeight: 600,
-                                  backgroundColor: '#ede9fe',
-                                  color: '#6d28d9',
+                                  backgroundColor: '#e2e8f0',
+                                  color: '#1d4ed8',
                                   padding: '0.15rem 0.5rem',
                                   borderRadius: '9999px',
-                                  border: '1px solid #ddd6fe'
+                                  border: '1px solid #cbd5e1'
                                 }}
                               >
                                 #{t}
@@ -1061,7 +1067,7 @@ const CareerAssessmentQuestionsTab = () => {
                                   onClick={() => handleAddTagToOption(optIdx, tagInput[optIdx])}
                                   style={{
                                     border: 'none',
-                                    backgroundColor: '#7c3aed',
+                                    backgroundColor: '#2563eb',
                                     color: '#ffffff',
                                     borderRadius: '50%',
                                     width: '18px',
@@ -1116,7 +1122,7 @@ const CareerAssessmentQuestionsTab = () => {
               {/* Modal Footer */}
               <div style={{
                 padding: '1rem 1.75rem',
-                borderTop: '1px solid #ede9fe',
+                borderTop: '1px solid #e2e8f0',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '0.75rem',
@@ -1177,7 +1183,7 @@ const CareerAssessmentQuestionsTab = () => {
             {/* Preview Banner */}
             <div style={{
               padding: '0.9rem 1.5rem',
-              backgroundColor: '#1e1035',
+              backgroundColor: '#0f172a',
               color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
@@ -1217,7 +1223,7 @@ const CareerAssessmentQuestionsTab = () => {
                     <div>
                       {/* Step Header */}
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#7c3aed', textTransform: 'uppercase' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
                           Question {previewStep + 1} of {questions.length} • {currentQ.category || currentQ.section}
                         </span>
                         <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
@@ -1257,8 +1263,8 @@ const CareerAssessmentQuestionsTab = () => {
                                 textAlign: 'left',
                                 padding: '1rem 1.25rem',
                                 borderRadius: '12px',
-                                border: isSelected ? '2px solid #7c3aed' : '1.5px solid #e2e8f0',
-                                backgroundColor: isSelected ? '#f5f3ff' : '#ffffff',
+                                border: isSelected ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+                                backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
                                 color: isSelected ? '#4c1d95' : '#1e293b',
                                 fontWeight: isSelected ? 700 : 500,
                                 fontSize: '0.9rem',
@@ -1274,8 +1280,8 @@ const CareerAssessmentQuestionsTab = () => {
                                 width: '20px',
                                 height: '20px',
                                 borderRadius: currentQ.answerType === 'multiple_choice' ? '4px' : '50%',
-                                border: isSelected ? '2px solid #7c3aed' : '2px solid #cbd5e1',
-                                backgroundColor: isSelected ? '#7c3aed' : 'transparent',
+                                border: isSelected ? '2px solid #2563eb' : '2px solid #cbd5e1',
+                                backgroundColor: isSelected ? '#2563eb' : 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -1316,7 +1322,7 @@ const CareerAssessmentQuestionsTab = () => {
                                 width: dotIdx === previewStep ? '18px' : '7px',
                                 height: '7px',
                                 borderRadius: '4px',
-                                backgroundColor: dotIdx === previewStep ? '#7c3aed' : '#e2e8f0',
+                                backgroundColor: dotIdx === previewStep ? '#2563eb' : '#e2e8f0',
                                 cursor: 'pointer',
                                 transition: 'all 0.2s'
                               }}

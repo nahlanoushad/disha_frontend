@@ -57,17 +57,18 @@ const AdminLogin = ({ onNavigateToPublic }) => {
       justifyContent: 'center',
       position: 'relative',
       overflow: 'hidden',
-      padding: '1.5rem',
-      backgroundColor: '#fbfaff'
+      padding: '1.25rem 1rem',
+      backgroundColor: '#f8fafc'
     }}>
-      {/* Ambient Violet Mesh Accents */}
+      {/* Ambient Deep Navy & Royal Blue Accents */}
       <div style={{
         position: 'absolute',
         top: '-15%',
         left: '-10%',
         width: '550px',
         height: '550px',
-        background: 'radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, rgba(124, 58, 237, 0) 70%)',
+        maxWidth: '100vw',
+        background: 'radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0) 70%)',
         filter: 'blur(70px)',
         pointerEvents: 'none'
       }} />
@@ -77,7 +78,8 @@ const AdminLogin = ({ onNavigateToPublic }) => {
         right: '-10%',
         width: '600px',
         height: '600px',
-        background: 'radial-gradient(circle, rgba(147, 51, 234, 0.10) 0%, rgba(147, 51, 234, 0) 70%)',
+        maxWidth: '100vw',
+        background: 'radial-gradient(circle, rgba(15, 23, 42, 0.10) 0%, rgba(15, 23, 42, 0) 70%)',
         filter: 'blur(80px)',
         pointerEvents: 'none'
       }} />
@@ -86,13 +88,13 @@ const AdminLogin = ({ onNavigateToPublic }) => {
       <div style={{
         width: '100%',
         maxWidth: '460px',
-        padding: '2.5rem',
+        padding: 'clamp(1.5rem, 5vw, 2.5rem)',
         position: 'relative',
         zIndex: 1,
-        borderRadius: '24px',
-        border: '1.5px solid #ede9fe',
+        borderRadius: '20px',
+        border: '1px solid #e2e8f0',
         background: '#ffffff',
-        boxShadow: '0 20px 45px -10px rgba(124, 58, 237, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04)'
+        boxShadow: '0 20px 45px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04)'
       }}>
         {/* Header Branding */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -102,24 +104,32 @@ const AdminLogin = ({ onNavigateToPublic }) => {
             justifyContent: 'center',
             width: '64px',
             height: '64px',
-            borderRadius: '18px',
-            background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
-            boxShadow: '0 8px 24px rgba(124, 58, 237, 0.35)',
+            borderRadius: '16px',
+            background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+            boxShadow: '0 8px 24px rgba(37, 99, 235, 0.35)',
             marginBottom: '1rem'
           }}>
             <GraduationCap size={34} color="#ffffff" strokeWidth={2.2} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#1e1035' }}>
+            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#0f172a' }}>
               DISHA
             </h1>
-            <span className="badge badge-violet" style={{ fontSize: '0.72rem' }}>
+            <span style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              padding: '0.2rem 0.55rem',
+              borderRadius: '6px',
+              backgroundColor: '#eff6ff',
+              color: '#2563eb',
+              border: '1px solid #bfdbfe'
+            }}>
               Admin Portal
             </span>
           </div>
 
-          <p style={{ fontSize: '0.875rem', color: '#5b5273' }}>
+          <p style={{ fontSize: '0.875rem', color: '#64748b' }}>
             Digital Intelligent System for Higher Education Assistance
           </p>
         </div>
@@ -130,14 +140,14 @@ const AdminLogin = ({ onNavigateToPublic }) => {
           alignItems: 'center',
           gap: '0.6rem',
           padding: '0.65rem 0.9rem',
-          borderRadius: '12px',
-          backgroundColor: '#f5f3ff',
-          border: '1px solid #ddd6fe',
+          borderRadius: '10px',
+          backgroundColor: '#eff6ff',
+          border: '1px solid #bfdbfe',
           marginBottom: '1.5rem',
           fontSize: '0.8rem',
-          color: '#6d28d9'
+          color: '#1d4ed8'
         }}>
-          <ShieldCheck size={18} color="#7c3aed" style={{ flexShrink: 0 }} />
+          <ShieldCheck size={18} color="#2563eb" style={{ flexShrink: 0 }} />
           <span>Restricted access. Authorized administrator credentials required.</span>
         </div>
 
@@ -148,7 +158,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
             alignItems: 'center',
             gap: '0.6rem',
             padding: '0.75rem 1rem',
-            borderRadius: '12px',
+            borderRadius: '10px',
             backgroundColor: '#fff1f2',
             border: '1px solid #fecdd3',
             color: '#e11d48',
@@ -168,7 +178,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               display: 'block',
               fontSize: '0.825rem',
               fontWeight: 600,
-              color: '#1e1035',
+              color: '#0f172a',
               marginBottom: '0.45rem'
             }}>
               Email or Username
@@ -179,7 +189,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
                 left: '1rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: '#7c6f93',
+                color: '#94a3b8',
                 display: 'flex',
                 alignItems: 'center'
               }}>
@@ -188,12 +198,20 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               <input
                 id="admin-email-input"
                 type="text"
-                className="form-input"
                 placeholder="admin@disha.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
-                style={{ paddingLeft: '2.75rem' }}
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 1rem 0.7rem 2.75rem',
+                  borderRadius: '10px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '0.88rem',
+                  outline: 'none',
+                  color: '#0f172a',
+                  backgroundColor: '#ffffff'
+                }}
                 disabled={isSubmitting}
               />
             </div>
@@ -210,7 +228,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               <label style={{
                 fontSize: '0.825rem',
                 fontWeight: 600,
-                color: '#1e1035'
+                color: '#0f172a'
               }}>
                 Password
               </label>
@@ -220,7 +238,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#7c3aed',
+                  color: '#2563eb',
                   fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -238,7 +256,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
                 left: '1rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: '#7c6f93',
+                color: '#94a3b8',
                 display: 'flex',
                 alignItems: 'center'
               }}>
@@ -247,12 +265,20 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               <input
                 id="admin-password-input"
                 type={showPassword ? 'text' : 'password'}
-                className="form-input"
                 placeholder="••••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
-                style={{ paddingLeft: '2.75rem', paddingRight: '2.75rem' }}
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 2.75rem 0.7rem 2.75rem',
+                  borderRadius: '10px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '0.88rem',
+                  outline: 'none',
+                  color: '#0f172a',
+                  backgroundColor: '#ffffff'
+                }}
                 disabled={isSubmitting}
               />
               <button
@@ -265,7 +291,7 @@ const AdminLogin = ({ onNavigateToPublic }) => {
                   transform: 'translateY(-50%)',
                   background: 'none',
                   border: 'none',
-                  color: '#7c6f93',
+                  color: '#94a3b8',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center'
@@ -280,8 +306,23 @@ const AdminLogin = ({ onNavigateToPublic }) => {
           <button
             id="admin-login-submit"
             type="submit"
-            className="btn-primary"
-            style={{ width: '100%', padding: '0.85rem', fontSize: '0.975rem' }}
+            style={{
+              width: '100%',
+              padding: '0.85rem',
+              fontSize: '0.975rem',
+              fontWeight: 600,
+              borderRadius: '10px',
+              backgroundColor: '#2563eb',
+              color: '#ffffff',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
+              transition: 'background 0.2s'
+            }}
             disabled={isSubmitting}
           >
             {isSubmitting ? (
@@ -306,14 +347,13 @@ const AdminLogin = ({ onNavigateToPublic }) => {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#5b5273',
+                color: '#64748b',
                 fontSize: '0.825rem',
                 cursor: 'pointer',
-                fontWeight: 500,
-                transition: 'var(--transition-smooth)'
+                fontWeight: 500
               }}
-              onMouseEnter={(e) => e.target.style.color = '#7c3aed'}
-              onMouseLeave={(e) => e.target.style.color = '#5b5273'}
+              onMouseEnter={(e) => e.target.style.color = '#2563eb'}
+              onMouseLeave={(e) => e.target.style.color = '#64748b'}
             >
               ← Return to Public Homepage
             </button>

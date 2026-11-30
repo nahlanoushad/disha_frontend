@@ -9,6 +9,13 @@ export const StudentAuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
+  const logout = () => {
+    localStorage.removeItem('disha_student_token');
+    setToken(null);
+    setStudent(null);
+    setAuthError(null);
+  };
+
   // Initialize and verify token on app startup
   useEffect(() => {
     const verifyExistingSession = async () => {
@@ -68,13 +75,6 @@ export const StudentAuthProvider = ({ children }) => {
       setAuthError(err.message);
       throw err;
     }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('disha_student_token');
-    setToken(null);
-    setStudent(null);
-    setAuthError(null);
   };
 
   const refreshProfile = async () => {

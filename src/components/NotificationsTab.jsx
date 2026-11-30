@@ -301,20 +301,20 @@ const NotificationsTab = () => {
               style={{
                 fontSize: '1.45rem',
                 fontWeight: 800,
-                color: '#1e1035',
+                color: '#0f172a',
                 letterSpacing: '-0.02em'
               }}
             >
               Notifications
             </h2>
             <span
-              className="badge badge-violet"
+              className="badge badge-blue"
               style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem' }}
             >
               FCM Broadcast
             </span>
           </div>
-          <p style={{ fontSize: '0.84rem', color: '#7c6f93', marginTop: '0.2rem' }}>
+          <p style={{ fontSize: '0.84rem', color: '#64748b', marginTop: '0.2rem' }}>
             Manage announcements and student notifications.
           </p>
         </div>
@@ -383,30 +383,24 @@ const NotificationsTab = () => {
       )}
 
       {/* 3. THREE SUMMARY CARDS (Total, Sent, Unread) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '1.25rem',
-          marginBottom: '1.75rem'
-        }}
-      >
+      <div className="disha-kpi-grid" style={{ marginBottom: '1.75rem' }}>
         {/* CARD 1: Total Notifications */}
         <div
-          className="glass-panel glass-panel-hover"
+          className="glass-panel glass-panel-hover disha-kpi-card"
           style={{
-            padding: '1.35rem 1.5rem',
             display: 'flex',
+            flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center'
           }}
         >
           <div>
             <span
+              className="disha-kpi-label"
               style={{
                 fontSize: '0.8rem',
                 fontWeight: 600,
-                color: '#7c6f93',
+                color: '#64748b',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em'
               }}
@@ -414,32 +408,34 @@ const NotificationsTab = () => {
               Total Notifications
             </span>
             <div
+              className="disha-kpi-value"
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 800,
-                color: '#1e1035',
+                color: '#0f172a',
                 marginTop: '0.35rem',
                 lineHeight: 1.1
               }}
             >
               {summaryMetrics.total}
             </div>
-            <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginTop: '0.35rem' }}>
+            <p className="disha-kpi-subtext" style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '0.35rem' }}>
               All broadcasts & system alerts
             </p>
           </div>
           <div
+            className="disha-kpi-icon-wrap"
             style={{
               width: '46px',
               height: '46px',
               borderRadius: '12px',
-              backgroundColor: '#f5f3ff',
-              border: '1px solid #ddd6fe',
-              color: '#7c3aed',
+              backgroundColor: '#eff6ff',
+              border: '1px solid #cbd5e1',
+              color: '#2563eb',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 10px rgba(124, 58, 237, 0.12)'
+              boxShadow: '0 4px 10px rgba(37, 99, 235, 0.12)'
             }}
           >
             <Bell size={22} />
@@ -448,20 +444,21 @@ const NotificationsTab = () => {
 
         {/* CARD 2: Sent Notifications */}
         <div
-          className="glass-panel glass-panel-hover"
+          className="glass-panel glass-panel-hover disha-kpi-card"
           style={{
-            padding: '1.35rem 1.5rem',
             display: 'flex',
+            flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center'
           }}
         >
           <div>
             <span
+              className="disha-kpi-label"
               style={{
                 fontSize: '0.8rem',
                 fontWeight: 600,
-                color: '#7c6f93',
+                color: '#64748b',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em'
               }}
@@ -469,6 +466,7 @@ const NotificationsTab = () => {
               Sent Notifications
             </span>
             <div
+              className="disha-kpi-value"
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 800,
@@ -479,11 +477,12 @@ const NotificationsTab = () => {
             >
               {summaryMetrics.sent}
             </div>
-            <p style={{ fontSize: '0.74rem', color: '#059669', marginTop: '0.35rem', fontWeight: 600 }}>
+            <p className="disha-kpi-subtext" style={{ fontSize: '0.74rem', color: '#059669', marginTop: '0.35rem', fontWeight: 600 }}>
               100% Delivery completion
             </p>
           </div>
           <div
+            className="disha-kpi-icon-wrap"
             style={{
               width: '46px',
               height: '46px',
@@ -503,20 +502,21 @@ const NotificationsTab = () => {
 
         {/* CARD 3: Unread Notifications */}
         <div
-          className="glass-panel glass-panel-hover"
+          className="glass-panel glass-panel-hover disha-kpi-card"
           style={{
-            padding: '1.35rem 1.5rem',
             display: 'flex',
+            flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center'
           }}
         >
           <div>
             <span
+              className="disha-kpi-label"
               style={{
                 fontSize: '0.8rem',
                 fontWeight: 600,
-                color: '#7c6f93',
+                color: '#64748b',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em'
               }}
@@ -524,6 +524,7 @@ const NotificationsTab = () => {
               Unread Notifications
             </span>
             <div
+              className="disha-kpi-value"
               style={{
                 fontSize: '1.85rem',
                 fontWeight: 800,
@@ -534,11 +535,12 @@ const NotificationsTab = () => {
             >
               {summaryMetrics.unread}
             </div>
-            <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginTop: '0.35rem' }}>
+            <p className="disha-kpi-subtext" style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '0.35rem' }}>
               Pending student views
             </p>
           </div>
           <div
+            className="disha-kpi-icon-wrap"
             style={{
               width: '46px',
               height: '46px',
@@ -578,7 +580,7 @@ const NotificationsTab = () => {
               left: '1rem',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: '#7c6f93'
+              color: '#64748b'
             }}
           />
           <input
@@ -593,15 +595,15 @@ const NotificationsTab = () => {
               width: '100%',
               padding: '0.62rem 1rem 0.62rem 2.5rem',
               borderRadius: '8px',
-              border: '1px solid #ede9fe',
+              border: '1px solid #e2e8f0',
               backgroundColor: '#fbfaff',
               fontSize: '0.85rem',
-              color: '#1e1035',
+              color: '#0f172a',
               outline: 'none',
               transition: 'border-color 0.2s'
             }}
-            onFocus={(e) => (e.target.style.borderColor = '#7c3aed')}
-            onBlur={(e) => (e.target.style.borderColor = '#ede9fe')}
+            onFocus={(e) => (e.target.style.borderColor = '#2563eb')}
+            onBlur={(e) => (e.target.style.borderColor = '#e2e8f0')}
           />
           {search && (
             <button
@@ -617,7 +619,7 @@ const NotificationsTab = () => {
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#7c6f93',
+                color: '#64748b',
                 padding: '0.2rem'
               }}
             >
@@ -628,7 +630,7 @@ const NotificationsTab = () => {
 
         {/* Category Filter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Tag size={15} style={{ color: '#7c6f93' }} />
+          <Tag size={15} style={{ color: '#64748b' }} />
           <select
             value={categoryFilter}
             onChange={(e) => {
@@ -638,10 +640,10 @@ const NotificationsTab = () => {
             style={{
               padding: '0.62rem 0.85rem',
               borderRadius: '8px',
-              border: '1px solid #ede9fe',
+              border: '1px solid #e2e8f0',
               backgroundColor: '#fbfaff',
               fontSize: '0.82rem',
-              color: '#1e1035',
+              color: '#0f172a',
               outline: 'none',
               cursor: 'pointer'
             }}
@@ -657,7 +659,7 @@ const NotificationsTab = () => {
 
         {/* Status Filter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Filter size={15} style={{ color: '#7c6f93' }} />
+          <Filter size={15} style={{ color: '#64748b' }} />
           <select
             value={statusFilter}
             onChange={(e) => {
@@ -667,10 +669,10 @@ const NotificationsTab = () => {
             style={{
               padding: '0.62rem 0.85rem',
               borderRadius: '8px',
-              border: '1px solid #ede9fe',
+              border: '1px solid #e2e8f0',
               backgroundColor: '#fbfaff',
               fontSize: '0.82rem',
-              color: '#1e1035',
+              color: '#0f172a',
               outline: 'none',
               cursor: 'pointer'
             }}
@@ -692,9 +694,9 @@ const NotificationsTab = () => {
         }}
       >
         {paginatedData.length === 0 ? (
-          <div style={{ padding: '3.5rem 2rem', textAlign: 'center', color: '#7c6f93' }}>
-            <Bell size={42} style={{ margin: '0 auto 1rem', opacity: 0.4, color: '#7c3aed' }} />
-            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e1035', marginBottom: '0.35rem' }}>
+          <div style={{ padding: '3.5rem 2rem', textAlign: 'center', color: '#64748b' }}>
+            <Bell size={42} style={{ margin: '0 auto 1rem', opacity: 0.4, color: '#2563eb' }} />
+            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>
               No notifications found
             </h4>
             <p style={{ fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto' }}>
@@ -705,7 +707,8 @@ const NotificationsTab = () => {
           </div>
         ) : (
           <>
-            <table
+            <div className="disha-table-responsive">
+<table
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
@@ -716,8 +719,8 @@ const NotificationsTab = () => {
               <thead>
                 <tr
                   style={{
-                    borderBottom: '1.5px solid #ede9fe',
-                    color: '#7c6f93',
+                    borderBottom: '1.5px solid #e2e8f0',
+                    color: '#64748b',
                     backgroundColor: '#faf5ff'
                   }}
                 >
@@ -735,21 +738,21 @@ const NotificationsTab = () => {
                   <tr
                     key={item.id}
                     style={{
-                      borderBottom: '1px solid #ede9fe',
+                      borderBottom: '1px solid #e2e8f0',
                       transition: 'background 0.2s'
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#faf5ff')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                   >
                     {/* Title */}
-                    <td style={{ padding: '0.9rem 1rem', fontWeight: 700, color: '#1e1035' }}>
+                    <td style={{ padding: '0.9rem 1rem', fontWeight: 700, color: '#0f172a' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <div
                           style={{
                             width: '8px',
                             height: '8px',
                             borderRadius: '50%',
-                            backgroundColor: item.readStatus === 'Unread' ? '#d97706' : '#7c3aed',
+                            backgroundColor: item.readStatus === 'Unread' ? '#d97706' : '#2563eb',
                             flexShrink: 0
                           }}
                           title={item.readStatus === 'Unread' ? 'Unread by student' : 'Delivered & Seen'}
@@ -759,7 +762,7 @@ const NotificationsTab = () => {
                     </td>
 
                     {/* Message */}
-                    <td style={{ padding: '0.9rem 1rem', color: '#5b5273' }}>
+                    <td style={{ padding: '0.9rem 1rem', color: '#475569' }}>
                       <p
                         style={{
                           margin: 0,
@@ -778,15 +781,15 @@ const NotificationsTab = () => {
 
                     {/* Category */}
                     <td style={{ padding: '0.9rem 1rem' }}>
-                      <span className="badge badge-violet" style={{ fontSize: '0.72rem' }}>
+                      <span className="badge badge-blue" style={{ fontSize: '0.72rem' }}>
                         {item.category}
                       </span>
                     </td>
 
                     {/* Target Audience */}
-                    <td style={{ padding: '0.9rem 1rem', color: '#5b5273', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '0.9rem 1rem', color: '#475569', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <Users size={13} color="#7c6f93" />
+                        <Users size={13} color="#64748b" />
                         <span style={{ fontSize: '0.82rem', fontWeight: 500 }}>
                           {item.targetAudience}
                         </span>
@@ -797,7 +800,7 @@ const NotificationsTab = () => {
                     <td
                       style={{
                         padding: '0.9rem 1rem',
-                        color: '#7c6f93',
+                        color: '#64748b',
                         fontSize: '0.8rem',
                         whiteSpace: 'nowrap'
                       }}
@@ -839,7 +842,7 @@ const NotificationsTab = () => {
                             background: 'none',
                             border: 'none',
                             cursor: 'pointer',
-                            color: '#7c3aed',
+                            color: '#2563eb',
                             padding: '0.35rem',
                             borderRadius: '6px',
                             display: 'flex',
@@ -847,7 +850,7 @@ const NotificationsTab = () => {
                             justifyContent: 'center',
                             transition: 'background 0.2s'
                           }}
-                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f5f3ff')}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#eff6ff')}
                           onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                           title="View Full Notification"
                         >
@@ -880,13 +883,14 @@ const NotificationsTab = () => {
                 ))}
               </tbody>
             </table>
+</div>
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div
                 style={{
                   padding: '1rem',
-                  borderTop: '1px solid #ede9fe',
+                  borderTop: '1px solid #e2e8f0',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -895,9 +899,9 @@ const NotificationsTab = () => {
                   gap: '0.75rem'
                 }}
               >
-                <span style={{ fontSize: '0.8rem', color: '#7c6f93' }}>
-                  Showing page <strong style={{ color: '#1e1035' }}>{page}</strong> of{' '}
-                  <strong style={{ color: '#1e1035' }}>{totalPages}</strong> ({filteredNotifications.length} items)
+                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                  Showing page <strong style={{ color: '#0f172a' }}>{page}</strong> of{' '}
+                  <strong style={{ color: '#0f172a' }}>{totalPages}</strong> ({filteredNotifications.length} items)
                 </span>
 
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -907,9 +911,9 @@ const NotificationsTab = () => {
                     style={{
                       padding: '0.4rem 0.8rem',
                       borderRadius: '6px',
-                      border: '1px solid #ede9fe',
+                      border: '1px solid #e2e8f0',
                       backgroundColor: page <= 1 ? '#f3f4f6' : '#ffffff',
-                      color: page <= 1 ? '#9ca3af' : '#1e1035',
+                      color: page <= 1 ? '#9ca3af' : '#0f172a',
                       cursor: page <= 1 ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -926,9 +930,9 @@ const NotificationsTab = () => {
                     style={{
                       padding: '0.4rem 0.8rem',
                       borderRadius: '6px',
-                      border: '1px solid #ede9fe',
+                      border: '1px solid #e2e8f0',
                       backgroundColor: page >= totalPages ? '#f3f4f6' : '#ffffff',
-                      color: page >= totalPages ? '#9ca3af' : '#1e1035',
+                      color: page >= totalPages ? '#9ca3af' : '#0f172a',
                       cursor: page >= totalPages ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -974,7 +978,7 @@ const NotificationsTab = () => {
               backgroundColor: '#ffffff',
               padding: '2rem',
               borderRadius: '16px',
-              boxShadow: '0 20px 45px rgba(124, 58, 237, 0.15)',
+              boxShadow: '0 20px 45px rgba(37, 99, 235, 0.15)',
               maxHeight: '90vh',
               overflowY: 'auto'
             }}
@@ -986,7 +990,7 @@ const NotificationsTab = () => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '1.5rem',
-                borderBottom: '1px solid #ede9fe',
+                borderBottom: '1px solid #e2e8f0',
                 paddingBottom: '1rem'
               }}
             >
@@ -996,21 +1000,21 @@ const NotificationsTab = () => {
                     width: '42px',
                     height: '42px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
+                    background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#ffffff',
-                    boxShadow: '0 4px 12px rgba(124, 58, 237, 0.3)'
+                    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
                   }}
                 >
                   <Send size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1e1035' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>
                     Send Push Notification
                   </h3>
-                  <p style={{ fontSize: '0.78rem', color: '#7c6f93' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b' }}>
                     Broadcast announcement to registered student devices
                   </p>
                 </div>
@@ -1022,7 +1026,7 @@ const NotificationsTab = () => {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: '#7c6f93',
+                  color: '#64748b',
                   padding: '0.3rem'
                 }}
               >
@@ -1038,7 +1042,7 @@ const NotificationsTab = () => {
                     display: 'block',
                     fontSize: '0.82rem',
                     fontWeight: 700,
-                    color: '#1e1035',
+                    color: '#0f172a',
                     marginBottom: '0.4rem'
                   }}
                 >
@@ -1062,7 +1066,7 @@ const NotificationsTab = () => {
                     display: 'block',
                     fontSize: '0.82rem',
                     fontWeight: 700,
-                    color: '#1e1035',
+                    color: '#0f172a',
                     marginBottom: '0.4rem'
                   }}
                 >
@@ -1100,7 +1104,7 @@ const NotificationsTab = () => {
                       display: 'block',
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      color: '#1e1035',
+                      color: '#0f172a',
                       marginBottom: '0.4rem'
                     }}
                   >
@@ -1129,7 +1133,7 @@ const NotificationsTab = () => {
                       display: 'block',
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      color: '#1e1035',
+                      color: '#0f172a',
                       marginBottom: '0.4rem'
                     }}
                   >
@@ -1153,7 +1157,7 @@ const NotificationsTab = () => {
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '0.75rem',
-                  borderTop: '1px solid #ede9fe',
+                  borderTop: '1px solid #e2e8f0',
                   paddingTop: '1.25rem'
                 }}
               >
@@ -1238,7 +1242,7 @@ const NotificationsTab = () => {
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
                 marginBottom: '1.5rem',
-                borderBottom: '1px solid #ede9fe',
+                borderBottom: '1px solid #e2e8f0',
                 paddingBottom: '1rem'
               }}
             >
@@ -1248,9 +1252,9 @@ const NotificationsTab = () => {
                     width: '46px',
                     height: '46px',
                     borderRadius: '12px',
-                    backgroundColor: '#f5f3ff',
-                    border: '1px solid #ddd6fe',
-                    color: '#7c3aed',
+                    backgroundColor: '#eff6ff',
+                    border: '1px solid #cbd5e1',
+                    color: '#2563eb',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
@@ -1260,12 +1264,12 @@ const NotificationsTab = () => {
                 </div>
                 <div>
                   <span
-                    className="badge badge-violet"
+                    className="badge badge-blue"
                     style={{ fontSize: '0.68rem', marginBottom: '0.2rem' }}
                   >
                     {selectedNotification.id}
                   </span>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1e1035' }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
                     Notification Details
                   </h3>
                 </div>
@@ -1277,7 +1281,7 @@ const NotificationsTab = () => {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: '#7c6f93',
+                  color: '#64748b',
                   padding: '0.2rem'
                 }}
               >
@@ -1291,7 +1295,7 @@ const NotificationsTab = () => {
                 style={{
                   fontSize: '1.05rem',
                   fontWeight: 700,
-                  color: '#1e1035',
+                  color: '#0f172a',
                   marginBottom: '0.5rem'
                 }}
               >
@@ -1301,7 +1305,7 @@ const NotificationsTab = () => {
                 style={{
                   padding: '1rem',
                   backgroundColor: '#fbfaff',
-                  border: '1px solid #ede9fe',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '10px',
                   fontSize: '0.86rem',
                   color: '#3b2f54',
@@ -1322,14 +1326,14 @@ const NotificationsTab = () => {
               }}
             >
               <div>
-                <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
+                <p style={{ fontSize: '0.74rem', color: '#64748b', marginBottom: '0.2rem' }}>
                   Category
                 </p>
-                <span className="badge badge-violet">{selectedNotification.category}</span>
+                <span className="badge badge-blue">{selectedNotification.category}</span>
               </div>
 
               <div>
-                <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
+                <p style={{ fontSize: '0.74rem', color: '#64748b', marginBottom: '0.2rem' }}>
                   Target Audience
                 </p>
                 <div
@@ -1339,16 +1343,16 @@ const NotificationsTab = () => {
                     gap: '0.35rem',
                     fontSize: '0.85rem',
                     fontWeight: 600,
-                    color: '#1e1035'
+                    color: '#0f172a'
                   }}
                 >
-                  <Users size={14} color="#7c3aed" />
+                  <Users size={14} color="#2563eb" />
                   {selectedNotification.targetAudience}
                 </div>
               </div>
 
               <div>
-                <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
+                <p style={{ fontSize: '0.74rem', color: '#64748b', marginBottom: '0.2rem' }}>
                   Delivery Status
                 </p>
                 <span className="badge badge-emerald">
@@ -1358,7 +1362,7 @@ const NotificationsTab = () => {
               </div>
 
               <div>
-                <p style={{ fontSize: '0.74rem', color: '#7c6f93', marginBottom: '0.2rem' }}>
+                <p style={{ fontSize: '0.74rem', color: '#64748b', marginBottom: '0.2rem' }}>
                   Timestamp
                 </p>
                 <div
@@ -1367,10 +1371,10 @@ const NotificationsTab = () => {
                     alignItems: 'center',
                     gap: '0.35rem',
                     fontSize: '0.82rem',
-                    color: '#5b5273'
+                    color: '#475569'
                   }}
                 >
-                  <Calendar size={14} color="#7c3aed" />
+                  <Calendar size={14} color="#2563eb" />
                   {formatDateTime(selectedNotification.date)}
                 </div>
               </div>
@@ -1381,7 +1385,7 @@ const NotificationsTab = () => {
               style={{
                 display: 'flex',
                 justifyContent: 'flex-end',
-                borderTop: '1px solid #ede9fe',
+                borderTop: '1px solid #e2e8f0',
                 paddingTop: '1rem'
               }}
             >
@@ -1449,13 +1453,13 @@ const NotificationsTab = () => {
               style={{
                 fontSize: '1.15rem',
                 fontWeight: 800,
-                color: '#1e1035',
+                color: '#0f172a',
                 marginBottom: '0.5rem'
               }}
             >
               Delete Notification?
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#5b5273', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.5, marginBottom: '1.5rem' }}>
               Are you sure you want to remove "<strong>{selectedNotification.title}</strong>" from the history log? This action cannot be undone.
             </p>
 

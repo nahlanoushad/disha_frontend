@@ -63,10 +63,12 @@ const ExamDetailsModal = ({
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
+      document.body.classList.add('disha-modal-open');
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
+      document.body.classList.remove('disha-modal-open');
     };
   }, [isOpen, onClose]);
 
@@ -250,17 +252,18 @@ const ExamDetailsModal = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 10, 30, 0.65)',
+        backgroundColor: 'rgba(15, 23, 42, 0.6)',
         backdropFilter: 'blur(5px)',
         zIndex: 1000,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1rem',
+        padding: 'clamp(0.5rem, 2vw, 1rem)',
         animation: 'fadeIn 0.2s ease-out'
       }}
     >
       <div
+        className="disha-modal-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: '#ffffff',
@@ -270,7 +273,7 @@ const ExamDetailsModal = ({
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 25px 50px -12px rgba(124, 58, 237, 0.25)',
+          boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
           border: '1px solid #e2e8f0',
           overflow: 'hidden'
         }}

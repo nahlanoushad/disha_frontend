@@ -21,6 +21,10 @@ import {
 import studentApi from '../services/studentApi.js';
 import CourseDetailsModal from '../components/student/CourseDetailsModal.jsx';
 import CollegeDetailsModal from '../components/student/CollegeDetailsModal.jsx';
+import ExamDetailsModal from '../components/student/ExamDetailsModal.jsx';
+import AdmissionTicker from '../components/common/AdmissionTicker.jsx';
+import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import useScrollReveal from '../hooks/useScrollReveal.js';
 
 const PublicHomePage = ({ 
   onGoToAdmin, 
@@ -36,6 +40,9 @@ const PublicHomePage = ({
   const [loadingData, setLoadingData] = useState(true);
   const [selectedCourseForModal, setSelectedCourseForModal] = useState(null);
   const [selectedCollegeForModal, setSelectedCollegeForModal] = useState(null);
+  const [selectedExamForModal, setSelectedExamForModal] = useState(null);
+
+  const containerRef = useScrollReveal();
 
   // Fetch real data for showcase sections
   useEffect(() => {
@@ -106,7 +113,7 @@ const PublicHomePage = ({
   ];
 
   return (
-    <div className="disha-public" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', color: '#0f172a' }}>
+    <div ref={containerRef} className="disha-public" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', color: '#0f172a' }}>
       
       {/* =========================================================
           1. NAVIGATION HEADER (Horizontal, Uncramped, No Text Wrapping)
@@ -228,6 +235,8 @@ const PublicHomePage = ({
 
           {/* Action Buttons */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }} className="hide-on-mobile">
+            <ThemeToggle compact />
+
             <button
               onClick={onGoToStudentLogin}
               style={{
@@ -325,6 +334,10 @@ const PublicHomePage = ({
 
             <div style={{ height: '1px', backgroundColor: '#e2e8f0', margin: '0.5rem 0' }} />
 
+            <div style={{ padding: '0.4rem 0' }}>
+              <ThemeToggle showLabel style={{ width: '100%', justifyContent: 'flex-start', padding: '0.6rem 0.85rem' }} />
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <button
                 onClick={onGoToStudentLogin}
@@ -345,6 +358,11 @@ const PublicHomePage = ({
           </div>
         )}
       </header>
+
+      {/* =========================================================
+          ADMISSION & EXAM ANNOUNCEMENT TICKER (Just Below White Header)
+          ========================================================= */}
+      <AdmissionTicker onSelectExam={(exam) => setSelectedExamForModal(exam)} />
 
       {/* =========================================================
           2. HERO SECTION (High Impact Education Photography + Clear Value Proposition)
@@ -474,7 +492,7 @@ const PublicHomePage = ({
       {/* =========================================================
           3. HOW DISHA HELPS YOU (4 Guidance Pillars)
           ========================================================= */}
-      <section id="how-it-works" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
+      <section id="how-it-works" className="reveal-on-scroll" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
         <div className="disha-container">
           <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 3.5rem auto' }}>
             <span className="disha-badge disha-badge-teal" style={{ marginBottom: '0.75rem' }}>
@@ -497,7 +515,7 @@ const PublicHomePage = ({
             }}
           >
             {/* Pillar 1 */}
-            <div className="disha-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="disha-card disha-interactive-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
               <div
                 style={{
                   width: '48px',
@@ -523,7 +541,7 @@ const PublicHomePage = ({
             </div>
 
             {/* Pillar 2 */}
-            <div className="disha-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="disha-card disha-interactive-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
               <div
                 style={{
                   width: '48px',
@@ -549,7 +567,7 @@ const PublicHomePage = ({
             </div>
 
             {/* Pillar 3 */}
-            <div className="disha-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="disha-card disha-interactive-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
               <div
                 style={{
                   width: '48px',
@@ -575,7 +593,7 @@ const PublicHomePage = ({
             </div>
 
             {/* Pillar 4 */}
-            <div className="disha-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="disha-card disha-interactive-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
               <div
                 style={{
                   width: '48px',
@@ -687,7 +705,7 @@ const PublicHomePage = ({
       {/* =========================================================
           5. EXPLORE COURSES SHOWCASE (Real API Data)
           ========================================================= */}
-      <section id="courses" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
+      <section id="courses" className="reveal-on-scroll" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
         <div className="disha-container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
@@ -802,7 +820,7 @@ const PublicHomePage = ({
       {/* =========================================================
           6. FIND YOUR COLLEGE SHOWCASE (Real API Data)
           ========================================================= */}
-      <section id="colleges" style={{ padding: '5rem 0', backgroundColor: '#ffffff' }}>
+      <section id="colleges" className="reveal-on-scroll" style={{ padding: '5rem 0', backgroundColor: '#ffffff' }}>
         <div className="disha-container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
@@ -915,7 +933,7 @@ const PublicHomePage = ({
       {/* =========================================================
           7. ENTRANCE EXAMINATION SECTION (Real API Data)
           ========================================================= */}
-      <section id="exams" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
+      <section id="exams" className="reveal-on-scroll" style={{ padding: '5rem 0', backgroundColor: '#f8fafc' }}>
         <div className="disha-container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
@@ -1305,6 +1323,14 @@ const PublicHomePage = ({
         <CourseDetailsModal
           course={selectedCourseForModal}
           onClose={() => setSelectedCourseForModal(null)}
+          onSelectCollege={(col) => {
+            setSelectedCourseForModal(null);
+            setSelectedCollegeForModal(col);
+          }}
+          onCompareCollege={() => {
+            setSelectedCourseForModal(null);
+            onGoToStudentRegister();
+          }}
           onExploreColleges={() => {
             setSelectedCourseForModal(null);
             onGoToStudentRegister();
@@ -1322,6 +1348,15 @@ const PublicHomePage = ({
             onGoToStudentRegister();
           }}
           isComparing={false}
+        />
+      )}
+
+      {/* Exam Details Modal from Ticker */}
+      {selectedExamForModal && (
+        <ExamDetailsModal
+          exam={selectedExamForModal}
+          isOpen={!!selectedExamForModal}
+          onClose={() => setSelectedExamForModal(null)}
         />
       )}
     </div>

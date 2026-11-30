@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { StudentAuthProvider, useStudentAuth } from './context/StudentAuthContext.jsx';
 import AdminLogin from './pages/AdminLogin.jsx';
@@ -618,15 +619,17 @@ const AppContent = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <StudentAuthProvider>
-        {/* FCM can safely use useAuth because it is inside AuthProvider */}
-        <FCMInitializer />
+    <ThemeProvider>
+      <AuthProvider>
+        <StudentAuthProvider>
+          {/* FCM can safely use useAuth because it is inside AuthProvider */}
+          <FCMInitializer />
 
-        {/* Existing DISHA application */}
-        <AppContent />
-      </StudentAuthProvider>
-    </AuthProvider>
+          {/* Existing DISHA application */}
+          <AppContent />
+        </StudentAuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
