@@ -4,16 +4,16 @@ const API_BASE = '/api';
  * Universal fetch wrapper with error handling and optional auth header
  */
 async function request(endpoint, options = {}) {
-  const { skipAuth = false, userType, token: explicitToken, headers: customHeaders, ...fetchOptions } = options;
+  const { skipAuth = false, token: explicitToken, headers: customHeaders, ...fetchOptions } = options;
   const url = `${API_BASE}${endpoint}`;
   const headers = {
     'Content-Type': 'application/json',
     ...(customHeaders || {})
   };
 
-  const token = options.skipAuth
+  const token = skipAuth
     ? null
-    : (options.token || localStorage.getItem('disha_admin_token'));
+    : (explicitToken || localStorage.getItem('disha_admin_token'));
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }

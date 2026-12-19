@@ -182,7 +182,7 @@ const createWelcomeMessage = (studentName) => {
 };
 
 const DishaChatbot = () => {
-  const { student, isStudentAuthenticated } = useStudentAuth();
+  const { student, isAuthenticated: isStudentAuthenticated } = useStudentAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);

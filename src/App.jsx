@@ -5,11 +5,11 @@ import { StudentAuthProvider, useStudentAuth } from './context/StudentAuthContex
 import AdminLogin from './pages/AdminLogin.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import AcceptAdminInvite from './pages/AcceptAdminInvite.jsx';
-import StudentRegister from './pages/StudentRegister.jsx';
-import StudentVerifyOtp from './pages/StudentVerifyOtp.jsx';
-import StudentLogin from './pages/StudentLogin.jsx';
-import StudentDashboard from './pages/StudentDashboard.jsx';
+import StudentLogin from './pages/student/StudentLogin.jsx';
+import StudentRegister from './pages/student/StudentRegister.jsx';
+import StudentDashboard from './pages/student/StudentDashboard.jsx';
 import LocationOnboarding from './pages/student/LocationOnboarding.jsx';
+import PublicHomePage from './pages/PublicHomePage.jsx';
 import DishaChatbot from './components/DishaChatbot.jsx';
 import {
   GraduationCap,
@@ -18,12 +18,15 @@ import {
   Sparkles,
   BookOpen,
   Compass,
-  Award,
-  UserPlus,
-  LogIn
+  Award
 } from 'lucide-react';
+import { initializeFCM } from './notifications/fcm';
 
-const PublicLanding = ({ onGoToAdmin, onGoToStudentRegister, onGoToStudentLogin }) => {
+/* =========================================================
+   PUBLIC LANDING PAGE
+   ========================================================= */
+
+const PublicLanding = ({ onGoToAdmin, onGoToStudent }) => {
   return (
     <div
       style={{
@@ -103,35 +106,42 @@ const PublicLanding = ({ onGoToAdmin, onGoToStudentRegister, onGoToStudentLogin 
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-          {onGoToStudentLogin && (
-            <button
-              onClick={onGoToStudentLogin}
-              className="btn-secondary"
-              style={{ padding: '0.6rem 1.15rem', fontSize: '0.85rem' }}
-            >
-              <LogIn size={15} />
-              Student Login
-            </button>
-          )}
-
-          {onGoToStudentRegister && (
-            <button
-              onClick={onGoToStudentRegister}
-              className="btn-primary"
-              style={{ padding: '0.6rem 1.15rem', fontSize: '0.85rem' }}
-            >
-              <UserPlus size={15} />
-              Student Register
-            </button>
-          )}
-
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1rem'
+          }}
+        >
+          <button
+            onClick={onGoToStudent}
+            style={{
+              padding: '0.6rem 1.15rem',
+              fontSize: '0.85rem',
+              backgroundColor: 'transparent',
+              border: 'none',
+              color: '#1e1035',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              transition: 'color 0.2s'
+            }}
+            onMouseOver={(e) => e.target.style.color = '#7c3aed'}
+            onMouseOut={(e) => e.target.style.color = '#1e1035'}
+          >
+            Student Portal
+          </button>
           <button
             onClick={onGoToAdmin}
-            className="btn-secondary"
-            style={{ padding: '0.6rem 1.15rem', fontSize: '0.85rem' }}
+            className="btn-primary"
+            style={{
+              padding: '0.6rem 1.15rem',
+              fontSize: '0.85rem'
+            }}
           >
-            <ShieldCheck size={15} />
+            <ShieldCheck size={16} />
             Admin Portal
           </button>
         </div>
@@ -191,37 +201,24 @@ const PublicLanding = ({ onGoToAdmin, onGoToStudentRegister, onGoToStudentLogin 
           exam alerts for students.
         </p>
 
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          {onGoToStudentRegister && (
-            <button
-              onClick={onGoToStudentRegister}
-              className="btn-primary"
-              style={{ padding: '0.85rem 1.75rem', fontSize: '1rem' }}
-            >
-              <UserPlus size={18} />
-              Get Started as Student
-              <ArrowRight size={18} />
-            </button>
-          )}
-
-          {onGoToStudentLogin && (
-            <button
-              onClick={onGoToStudentLogin}
-              className="btn-secondary"
-              style={{ padding: '0.85rem 1.75rem', fontSize: '1rem' }}
-            >
-              <LogIn size={18} />
-              Student Login
-            </button>
-          )}
-
+        <div
+          style={{
+            display: 'flex',
+            gap: '1rem',
+            flexWrap: 'wrap',
+            justifyContent: 'center'
+          }}
+        >
           <button
             onClick={onGoToAdmin}
-            className="btn-secondary"
-            style={{ padding: '0.85rem 1.75rem', fontSize: '1rem' }}
+            className="btn-primary"
+            style={{
+              padding: '0.85rem 1.75rem',
+              fontSize: '1rem'
+            }}
           >
-            <ShieldCheck size={18} />
             Enter Admin Portal
+            <ArrowRight size={18} />
           </button>
         </div>
 
@@ -379,13 +376,28 @@ const PublicLanding = ({ onGoToAdmin, onGoToStudentRegister, onGoToStudentLogin 
   );
 };
 
-const getInitialView = () => {
-  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-  if (path === '/admin/login' || path === '/admin') {
-    return 'admin-login';
-  }
-  return 'public';
+/* =========================================================
+   FCM INITIALIZER
+   Runs only after the user is authenticated
+   ========================================================= */
+
+const FCMInitializer = () => {
+  const { isAuthenticated: isStudentAuthenticated } = useStudentAuth();
+
+  useEffect(() => {
+    if (!isStudentAuthenticated) {
+      return;
+    }
+
+    initializeFCM();
+  }, [isStudentAuthenticated]);
+
+  return null;
 };
+
+/* =========================================================
+   MAIN APPLICATION CONTENT
+   ========================================================= */
 
 const AppContent = () => {
   const { isAuthenticated: isAdminAuthenticated, isLoading: isAdminLoading } = useAuth();
@@ -434,35 +446,21 @@ const AppContent = () => {
   // Sync state on browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-      if (path === '/admin/login' || path === '/admin') {
-        setCurrentView('admin-login');
-      } else {
-        setCurrentView('public');
-      }
+      setCurrentPath(getNormalizedPath());
     };
-
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateToView = (view, updateUrl = true) => {
-    setCurrentView(view);
-    if (updateUrl) {
-      if (view === 'login' || view === 'admin-login') {
-        if (window.location.pathname !== '/admin/login') {
-          window.history.pushState({}, '', '/admin/login');
-        }
-      } else {
-        if (window.location.pathname === '/admin/login' || window.location.pathname === '/admin') {
-          window.history.pushState({}, '', '/');
-        }
-      }
+  const navigate = (toPath) => {
+    if (window.location.pathname !== toPath) {
+      window.history.pushState({}, '', toPath);
     }
+    setCurrentPath(toPath.toLowerCase().replace(/\/$/, '') || '/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Wait for both admin AND student session checks to complete
-  if (isLoading || isStudentLoading) {
+  if (isAdminLoading || isStudentLoading) {
     return (
       <div
         style={{
@@ -547,63 +545,84 @@ const AppContent = () => {
   }
 
   /* =======================================================
-     2. STUDENT ROUTES: /student, /student/login, /student/register
+     2. STUDENT ROUTES & PUBLIC HOMEPAGE (with global DishaChatbot)
      ======================================================= */
+  let pageContent;
+
   if (currentPath === '/student/login') {
     if (isStudentAuthenticated) {
-      if (!student?.locationSetupCompleted) {
-        return <LocationOnboarding onComplete={() => refreshProfile()} />;
-      }
-      return (
+      pageContent = !student?.locationSetupCompleted ? (
+        <LocationOnboarding onComplete={() => refreshProfile()} />
+      ) : (
         <StudentDashboard
           onNavigateToPublic={() => navigate('/')}
         />
       );
+    } else {
+      pageContent = (
+        <StudentLogin
+          onNavigateToRegister={() => navigate('/student/register')}
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
     }
-    return (
-      <StudentLogin
-        onNavigateToRegister={() => navigate('/student/register')}
-        onNavigateToPublic={() => navigate('/')}
-      />
-    );
-  } else if (currentView === 'student-verify-otp') {
-    // Student OTP Verification view
-    pageContent = (
-      <StudentVerifyOtp
-        email={registeredEmail}
-        onVerificationSuccess={(_response) => {
-          navigateToView('student-login', false);
-        }}
-        onNavigateToLogin={() => navigateToView('student-login', false)}
-        onNavigateToRegister={() => navigateToView('student-register', false)}
-      />
-    );
-  } else if (currentView === 'student-login') {
-    // Student Login view
-    pageContent = (
-      <StudentLogin
-        initialEmail={registeredEmail}
-        onLoginSuccess={(_response) => {
-          navigateToView('student-dashboard', false);
-        }}
-        onNavigateToRegister={() => navigateToView('student-register', false)}
-        onNavigateToVerify={(emailToVerify) => {
-          setRegisteredEmail(emailToVerify);
-          navigateToView('student-verify-otp', false);
-        }}
-        onNavigateToPublic={() => navigateToView('public')}
-      />
-    );
-  } else if (currentView === 'login' || currentView === 'admin-login') {
-    // Admin Login view
-    pageContent = <AdminLogin onNavigateToPublic={() => navigateToView('public')} />;
+  } else if (currentPath === '/student/register') {
+    if (isStudentAuthenticated) {
+      pageContent = !student?.locationSetupCompleted ? (
+        <LocationOnboarding onComplete={() => refreshProfile()} />
+      ) : (
+        <StudentDashboard
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    } else {
+      pageContent = (
+        <StudentRegister
+          onNavigateToLogin={() => navigate('/student/login')}
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    }
+  } else if (currentPath === '/student' || currentPath.startsWith('/student/')) {
+    if (isStudentAuthenticated) {
+      pageContent = !student?.locationSetupCompleted ? (
+        <LocationOnboarding onComplete={() => refreshProfile()} />
+      ) : (
+        <StudentDashboard
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    } else {
+      pageContent = (
+        <StudentLogin
+          onNavigateToRegister={() => navigate('/student/register')}
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    }
   } else {
-    // Default: Public landing page
+    /* =======================================================
+       3. PUBLIC HOMEPAGE: / and /home (DEFAULT)
+       ======================================================= */
     pageContent = (
-      <PublicLanding
-        onGoToAdmin={() => navigateToView('admin-login')}
-        onGoToStudentRegister={() => navigateToView('student-register', false)}
-        onGoToStudentLogin={() => navigateToView('student-login', false)}
+      <PublicHomePage
+        onGoToAdmin={() => navigate('/admin')}
+        onGoToStudentLogin={() => {
+          if (isStudentAuthenticated) {
+            navigate('/student');
+          } else {
+            navigate('/student/login');
+          }
+        }}
+        onGoToStudentRegister={() => {
+          if (isStudentAuthenticated) {
+            navigate('/student');
+          } else {
+            navigate('/student/register');
+          }
+        }}
+        isAdminAuthenticated={isAdminAuthenticated}
+        isStudentAuthenticated={isStudentAuthenticated}
       />
     );
   }
@@ -611,7 +630,7 @@ const AppContent = () => {
   return (
     <>
       {pageContent}
-      {showChatbot && <DishaChatbot />}
+      <DishaChatbot />
     </>
   );
 };

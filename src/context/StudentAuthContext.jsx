@@ -1,37 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api.js';
+import { studentApi } from '../services/studentApi.js';
 
 const StudentAuthContext = createContext(null);
-
-/**
- * Helper to check whether a JWT token has expired on the client side.
- * Decodes the JWT payload safely without external dependencies.
- */
-const isTokenExpired = (token) => {
-  if (!token || typeof token !== 'string') return true;
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return true;
-
-    // Decode base64 URL
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    const decoded = JSON.parse(jsonPayload);
-
-    // If exp exists, check if current time passed expiry (exp is in seconds)
-    if (decoded && decoded.exp) {
-      return decoded.exp * 1000 < Date.now();
-    }
-    return false;
-  } catch {
-    return true;
-  }
-};
 
 export const StudentAuthProvider = ({ children }) => {
   const [student, setStudent] = useState(null);
@@ -46,82 +16,46 @@ export const StudentAuthProvider = ({ children }) => {
     setAuthError(null);
   };
 
-  /**
-   * Log out student session.
-   * Clears only student-related localStorage keys without touching admin data.
-   */
-  const studentLogout = () => {
-    localStorage.removeItem('disha_student_token');
-    localStorage.removeItem('disha_student_user');
-    setStudent(null);
-    setStudentToken(null);
-    setStudentAuthError(null);
-  };
-
-  /**
-   * On application mount, inspect localStorage for stored student credentials.
-   * Performs client-side expiry check on the token.
-   * 
-   * NOTE ON BACKEND VALIDATION:
-   * The backend does not currently have a dedicated student session verification endpoint
-   * (e.g. GET /api/auth/user/me). Therefore, session validity on startup is determined by:
-   * 1. Existence and parsing of 'disha_student_user'
-   * 2. Structural & expiration check of 'disha_student_token'
-   * If the token has expired, the student session is purged.
-   */
+  // Initialize and verify token on app startup
   useEffect(() => {
-    const initializeStudentSession = () => {
+    const verifyExistingSession = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlToken = urlParams.get('test_student_token');
+      if (urlToken) {
+        localStorage.setItem('disha_student_token', urlToken);
+      }
+      const storedToken = urlToken || localStorage.getItem('disha_student_token');
+      if (!storedToken) {
+        setIsLoading(false);
+        return;
+      }
+
       try {
-        const storedToken = localStorage.getItem('disha_student_token');
-        const storedUserJson = localStorage.getItem('disha_student_user');
-
-        if (!storedToken || !storedUserJson) {
-          setIsStudentLoading(false);
-          return;
-        }
-
-        // Check if the JWT has expired
-        if (isTokenExpired(storedToken)) {
-          console.warn('Student session token has expired. Clearing session.');
-          studentLogout();
-          setIsStudentLoading(false);
-          return;
-        }
-
-        const parsedUser = JSON.parse(storedUserJson);
-        if (parsedUser && typeof parsedUser === 'object') {
-          setStudentToken(storedToken);
-          setStudent(parsedUser);
+        const response = await studentApi.getProfile(storedToken);
+        if (response.data && response.data.student) {
+          setStudent(response.data.student);
+          setToken(storedToken);
         } else {
-          studentLogout();
+          logout();
         }
       } catch (err) {
-        console.error('Failed to restore student session from localStorage:', err);
-        studentLogout();
+        console.warn('Student session verification failed, logging out:', err.message);
+        logout();
       } finally {
-        setIsStudentLoading(false);
+        setIsLoading(false);
       }
     };
 
-    initializeStudentSession();
+    verifyExistingSession();
   }, []);
 
-  /**
-   * Authenticate student with email and password using existing api.studentLogin.
-   * Updates state and persists token & profile to localStorage.
-   */
-  const studentLogin = async (email, password) => {
-    setStudentAuthError(null);
+  const login = async (email, password) => {
+    setAuthError(null);
     try {
-      const response = await api.studentLogin(email, password);
+      const response = await studentApi.login(email, password);
       const authToken = response.token;
-      const userData = response.data?.user;
+      const studentData = response.data.student;
 
-      if (!authToken || !userData) {
-        throw new Error('Invalid response structure received from authentication server.');
-      }
-
-      // Persist credentials
       localStorage.setItem('disha_student_token', authToken);
       setToken(authToken);
       setStudent(studentData);
@@ -153,28 +87,25 @@ export const StudentAuthProvider = ({ children }) => {
         return response.data.student;
       }
     } catch (err) {
-      const errorMsg = err.message || 'Student login failed. Please check your credentials.';
-      setStudentAuthError(errorMsg);
+      console.error('Failed to refresh student profile:', err.message);
       throw err;
     }
   };
 
   const value = {
     student,
-    studentToken,
-    isStudentAuthenticated: !!student && !!studentToken,
-    isStudentLoading,
-    studentAuthError,
-    setStudentAuthError,
-    studentLogin,
-    studentLogout
+    token,
+    isAuthenticated: !!student && !!token,
+    isLoading,
+    authError,
+    setAuthError,
+    login,
+    register,
+    logout,
+    refreshProfile
   };
 
-  return (
-    <StudentAuthContext.Provider value={value}>
-      {children}
-    </StudentAuthContext.Provider>
-  );
+  return <StudentAuthContext.Provider value={value}>{children}</StudentAuthContext.Provider>;
 };
 
 export const useStudentAuth = () => {
