@@ -8,6 +8,7 @@ import StudentVerifyOtp from './pages/StudentVerifyOtp.jsx';
 import StudentLogin from './pages/StudentLogin.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
 import LocationOnboarding from './pages/student/LocationOnboarding.jsx';
+import DishaChatbot from './components/DishaChatbot.jsx';
 import {
   GraduationCap,
   ShieldCheck,
@@ -475,19 +476,22 @@ const AppContent = () => {
     );
   }
 
-  // If user is authenticated as Admin, render the full Admin Dashboard
+  // If user is authenticated as Admin, render the full Admin Dashboard (no public chatbot)
   if (isAuthenticated) {
     return <AdminDashboard onNavigateToPublic={() => navigateToView('public')} />;
   }
 
+  // Determine whether the floating AI assistant should appear for this view
+  const showChatbot = currentView !== 'login' && currentView !== 'admin-login';
+
+  let pageContent;
+
   // If student is authenticated (from localStorage session restore OR after login), show dashboard
   if (isStudentAuthenticated || currentView === 'student-dashboard') {
-    return <StudentDashboard onNavigateToPublic={() => navigateToView('public')} />;
-  }
-
-  // Student Registration view
-  if (currentView === 'student-register') {
-    return (
+    pageContent = <StudentDashboard onNavigateToPublic={() => navigateToView('public')} />;
+  } else if (currentView === 'student-register') {
+    // Student Registration view
+    pageContent = (
       <StudentRegister
         onRegistrationSuccess={(email) => {
           setRegisteredEmail(email);
@@ -497,11 +501,9 @@ const AppContent = () => {
         onNavigateToPublic={() => navigateToView('public')}
       />
     );
-  }
-
-  // Student OTP Verification view
-  if (currentView === 'student-verify-otp') {
-    return (
+  } else if (currentView === 'student-verify-otp') {
+    // Student OTP Verification view
+    pageContent = (
       <StudentVerifyOtp
         email={registeredEmail}
         onVerificationSuccess={(_response) => {
@@ -511,11 +513,9 @@ const AppContent = () => {
         onNavigateToRegister={() => navigateToView('student-register', false)}
       />
     );
-  }
-
-  // Student Login view
-  if (currentView === 'student-login') {
-    return (
+  } else if (currentView === 'student-login') {
+    // Student Login view
+    pageContent = (
       <StudentLogin
         initialEmail={registeredEmail}
         onLoginSuccess={(_response) => {
@@ -529,20 +529,25 @@ const AppContent = () => {
         onNavigateToPublic={() => navigateToView('public')}
       />
     );
+  } else if (currentView === 'login' || currentView === 'admin-login') {
+    // Admin Login view
+    pageContent = <AdminLogin onNavigateToPublic={() => navigateToView('public')} />;
+  } else {
+    // Default: Public landing page
+    pageContent = (
+      <PublicLanding
+        onGoToAdmin={() => navigateToView('admin-login')}
+        onGoToStudentRegister={() => navigateToView('student-register', false)}
+        onGoToStudentLogin={() => navigateToView('student-login', false)}
+      />
+    );
   }
 
-  // Admin Login view
-  if (currentView === 'login' || currentView === 'admin-login') {
-    return <AdminLogin onNavigateToPublic={() => navigateToView('public')} />;
-  }
-
-  // Default: Public landing page
   return (
-    <PublicLanding
-      onGoToAdmin={() => navigateToView('admin-login')}
-      onGoToStudentRegister={() => navigateToView('student-register', false)}
-      onGoToStudentLogin={() => navigateToView('student-login', false)}
-    />
+    <>
+      {pageContent}
+      {showChatbot && <DishaChatbot />}
+    </>
   );
 };
 

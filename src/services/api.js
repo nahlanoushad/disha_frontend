@@ -4,19 +4,22 @@ const API_BASE = '/api';
  * Universal fetch wrapper with error handling and optional auth header
  */
 async function request(endpoint, options = {}) {
+  const { skipAuth = false, userType, token: explicitToken, headers: customHeaders, ...fetchOptions } = options;
   const url = `${API_BASE}${endpoint}`;
   const headers = {
     'Content-Type': 'application/json',
-    ...(options.headers || {})
+    ...(customHeaders || {})
   };
 
-  const token = options.token || (options.userType === 'student' ? localStorage.getItem('disha_student_token') : localStorage.getItem('disha_admin_token'));
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+  if (!skipAuth) {
+    const token = explicitToken || (userType === 'student' ? localStorage.getItem('disha_student_token') : localStorage.getItem('disha_admin_token'));
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
   }
 
   const response = await fetch(url, {
-    ...options,
+    ...fetchOptions,
     headers
   });
 
@@ -102,6 +105,17 @@ export const api = {
     return request('/auth/user/login', {
       method: 'POST',
       body: JSON.stringify({ email, password })
+    });
+  },
+
+  /**
+   * DISHA AI Chatbot (public endpoint — never attaches admin token)
+   */
+  async sendChatMessage(message, history = []) {
+    return request('/chat', {
+      method: 'POST',
+      skipAuth: true,
+      body: JSON.stringify({ message, history })
     });
   },
 
