@@ -48,6 +48,18 @@ const LocationChangeModal = ({
     source: currentLocation?.source || 'saved'
   }));
 
+  // Lock background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('disha-modal-open');
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.body.classList.remove('disha-modal-open');
+    };
+  }, [isOpen]);
+
   // Update selected location when modal opens or prop changes
   useEffect(() => {
     if (currentLocation && isOpen) {
@@ -270,12 +282,13 @@ const LocationChangeModal = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1rem',
+        padding: 'clamp(0.5rem, 2vw, 1rem)',
         animation: 'fadeIn 0.2s ease-out'
       }}
       onClick={onClose}
     >
       <div
+        className="disha-modal-dialog"
         style={{
           width: '100%',
           maxWidth: '920px',

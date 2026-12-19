@@ -319,106 +319,103 @@ const EntranceExamHub = ({ initialView = 'exams', initialSelectedExamId = null }
       </div>
 
       {/* B. Summary Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '1rem',
-          marginBottom: '2rem'
-        }}
-      >
+      <div className="disha-kpi-grid">
         <div
-          className="glass-panel"
+          className="glass-panel disha-kpi-card"
           style={{
-            padding: '1.25rem',
             borderRadius: '16px',
             backgroundColor: '#ffffff',
             boxShadow: 'var(--shadow-card)',
             borderLeft: '4px solid #1d4ed8'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Total Examinations
             </span>
-            <Award size={18} color="#1d4ed8" />
+            <div className="disha-kpi-icon-wrap" style={{ display: 'flex', alignItems: 'center' }}>
+              <Award size={18} color="#1d4ed8" />
+            </div>
           </div>
-          <strong style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a' }}>
+          <strong className="disha-kpi-value" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a' }}>
             {summaryCounts.total}
           </strong>
-          <span style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+          <span className="disha-kpi-subtext" style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
             Active entrance programs in DB
           </span>
         </div>
 
         <div
-          className="glass-panel"
+          className="glass-panel disha-kpi-card"
           style={{
-            padding: '1.25rem',
             borderRadius: '16px',
             backgroundColor: '#ffffff',
             boxShadow: 'var(--shadow-card)',
             borderLeft: '4px solid #059669'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Applications Open
             </span>
-            <CheckCircle2 size={18} color="#059669" />
+            <div className="disha-kpi-icon-wrap" style={{ display: 'flex', alignItems: 'center' }}>
+              <CheckCircle2 size={18} color="#059669" />
+            </div>
           </div>
-          <strong style={{ fontSize: '1.85rem', fontWeight: 800, color: '#059669' }}>
+          <strong className="disha-kpi-value" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#059669' }}>
             {summaryCounts.open}
           </strong>
-          <span style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+          <span className="disha-kpi-subtext" style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
             Currently accepting submissions
           </span>
         </div>
 
         <div
-          className="glass-panel"
+          className="glass-panel disha-kpi-card"
           style={{
-            padding: '1.25rem',
             borderRadius: '16px',
             backgroundColor: '#ffffff',
             boxShadow: 'var(--shadow-card)',
             borderLeft: '4px solid #e11d48'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Closing Soon
             </span>
-            <Clock size={18} color="#e11d48" />
+            <div className="disha-kpi-icon-wrap" style={{ display: 'flex', alignItems: 'center' }}>
+              <Clock size={18} color="#e11d48" />
+            </div>
           </div>
-          <strong style={{ fontSize: '1.85rem', fontWeight: 800, color: '#e11d48' }}>
+          <strong className="disha-kpi-value" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#e11d48' }}>
             {summaryCounts.closingSoon}
           </strong>
-          <span style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+          <span className="disha-kpi-subtext" style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
             Deadlines within 7 days
           </span>
         </div>
 
         <div
-          className="glass-panel"
+          className="glass-panel disha-kpi-card"
           style={{
-            padding: '1.25rem',
             borderRadius: '16px',
             backgroundColor: '#ffffff',
             boxShadow: 'var(--shadow-card)',
             borderLeft: '4px solid #8b5cf6'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div className="disha-kpi-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+            <span className="disha-kpi-label" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Upcoming Exams
             </span>
-            <Calendar size={18} color="#8b5cf6" />
+            <div className="disha-kpi-icon-wrap" style={{ display: 'flex', alignItems: 'center' }}>
+              <Calendar size={18} color="#8b5cf6" />
+            </div>
           </div>
-          <strong style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1d4ed8' }}>
+          <strong className="disha-kpi-value" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1d4ed8' }}>
             {summaryCounts.upcoming}
           </strong>
-          <span style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+          <span className="disha-kpi-subtext" style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
             Future test schedule
           </span>
         </div>
@@ -486,6 +483,10 @@ const EntranceExamHub = ({ initialView = 'exams', initialSelectedExamId = null }
           exams={exams}
           trackedExams={trackedExams}
           onSelectExam={handleOpenExamModal}
+          onTrackingUpdated={() => {
+            fetchTrackedExams();
+            fetchExams();
+          }}
         />
       ) : (
         <>

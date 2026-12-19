@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   X,
   Building2,
@@ -17,6 +17,17 @@ import {
 } from 'lucide-react';
 
 const CollegeDetailsModal = ({ college, onClose, onToggleCompare, isInComparison, onSelectCourse }) => {
+  useEffect(() => {
+    if (college) {
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('disha-modal-open');
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.body.classList.remove('disha-modal-open');
+    };
+  }, [college]);
+
   if (!college) return null;
 
   const locationStr =
@@ -29,19 +40,19 @@ const CollegeDetailsModal = ({ college, onClose, onToggleCompare, isInComparison
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(30, 16, 53, 0.55)',
+        backgroundColor: 'rgba(15, 23, 42, 0.6)',
         backdropFilter: 'blur(4px)',
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1.5rem',
+        padding: 'clamp(0.5rem, 2vw, 1.25rem)',
         animation: 'fadeIn 0.25s ease-out'
       }}
       onClick={onClose}
     >
       <div
-        className="glass-panel"
+        className="glass-panel disha-modal-dialog"
         style={{
           width: '100%',
           maxWidth: '820px',
@@ -50,7 +61,7 @@ const CollegeDetailsModal = ({ college, onClose, onToggleCompare, isInComparison
           borderRadius: '20px',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 20px 40px -10px rgba(124, 58, 237, 0.25)',
+          boxShadow: '0 20px 40px -10px rgba(15, 23, 42, 0.25)',
           overflow: 'hidden'
         }}
         onClick={(e) => e.stopPropagation()}

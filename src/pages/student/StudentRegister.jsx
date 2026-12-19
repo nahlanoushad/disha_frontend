@@ -84,7 +84,7 @@ const StudentRegister = ({ onNavigateToLogin, onNavigateToPublic }) => {
         <div
           className="disha-card"
           style={{
-            padding: '2.5rem 2rem',
+            padding: 'clamp(1.5rem, 5vw, 2.5rem) clamp(1.25rem, 4vw, 2rem)',
             boxShadow: '0 4px 20px rgba(15, 23, 42, 0.08)'
           }}
         >

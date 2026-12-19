@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { StudentAuthProvider, useStudentAuth } from './context/StudentAuthContext.jsx';
 import AdminLogin from './pages/AdminLogin.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
+import AcceptAdminInvite from './pages/AcceptAdminInvite.jsx';
 import StudentRegister from './pages/StudentRegister.jsx';
 import StudentVerifyOtp from './pages/StudentVerifyOtp.jsx';
 import StudentLogin from './pages/StudentLogin.jsx';
@@ -386,12 +388,50 @@ const getInitialView = () => {
 };
 
 const AppContent = () => {
-  const { isAuthenticated, isLoading } = useAuth();
-  const { isStudentAuthenticated, isStudentLoading } = useStudentAuth();
-  const [currentView, setCurrentView] = useState(getInitialView); // 'public' | 'login' | 'admin-login' | 'student-register' | 'student-verify-otp' | 'student-login' | 'student-dashboard'
-  const [registeredEmail, setRegisteredEmail] = useState('');
+  const { isAuthenticated: isAdminAuthenticated, isLoading: isAdminLoading } = useAuth();
+  const {
+    isAuthenticated: isStudentAuthenticated,
+    isLoading: isStudentLoading,
+    student,
+    refreshProfile
+  } = useStudentAuth();
 
-  // Sync browser URL / history with current view and listen to browser popstate (back/forward)
+  const getNormalizedPath = () => {
+    try {
+      const rawPath = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
+      const urlParams = new URLSearchParams(window.location.search);
+
+      // Explicit pathname takes first precedence:
+      if (rawPath === '/admin/accept-invite') {
+        return '/admin/accept-invite';
+      }
+      if (rawPath === '/admin' || rawPath.startsWith('/admin/')) {
+        return '/admin';
+      }
+      if (rawPath === '/student' || rawPath.startsWith('/student/')) {
+        return rawPath;
+      }
+      if (rawPath === '/home') {
+        return '/';
+      }
+
+      // Query param fallback when on root path '/':
+      if (urlParams.get('test_admin_token') || urlParams.get('view') === 'admin' || urlParams.get('view') === 'adminLogin') {
+        return '/admin';
+      }
+      if (urlParams.get('test_student_token') || urlParams.get('view') === 'student') {
+        return '/student';
+      }
+
+      return rawPath;
+    } catch {
+      return '/';
+    }
+  };
+
+  const [currentPath, setCurrentPath] = useState(getNormalizedPath);
+
+  // Sync state on browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
@@ -476,29 +516,54 @@ const AppContent = () => {
     );
   }
 
-  // If user is authenticated as Admin, render the full Admin Dashboard (no public chatbot)
-  if (isAuthenticated) {
-    return <AdminDashboard onNavigateToPublic={() => navigateToView('public')} />;
+  /* =======================================================
+     1. PUBLIC ADMIN INVITATION ACCEPTANCE: /admin/accept-invite
+     ======================================================= */
+  if (currentPath === '/admin/accept-invite') {
+    return (
+      <AcceptAdminInvite
+        onNavigateToLogin={() => navigate('/admin')}
+        onNavigateToPublic={() => navigate('/')}
+      />
+    );
   }
 
-  // Determine whether the floating AI assistant should appear for this view
-  const showChatbot = currentView !== 'login' && currentView !== 'admin-login';
+  /* =======================================================
+     1b. ADMIN ROUTE: /admin (AND /admin/*)
+     ======================================================= */
+  if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
+    if (isAdminAuthenticated) {
+      return (
+        <AdminDashboard
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    }
+    return (
+      <AdminLogin
+        onNavigateToPublic={() => navigate('/')}
+      />
+    );
+  }
 
-  let pageContent;
-
-  // If student is authenticated (from localStorage session restore OR after login), show dashboard
-  if (isStudentAuthenticated || currentView === 'student-dashboard') {
-    pageContent = <StudentDashboard onNavigateToPublic={() => navigateToView('public')} />;
-  } else if (currentView === 'student-register') {
-    // Student Registration view
-    pageContent = (
-      <StudentRegister
-        onRegistrationSuccess={(email) => {
-          setRegisteredEmail(email);
-          navigateToView('student-verify-otp', false);
-        }}
-        onNavigateToLogin={() => navigateToView('student-login', false)}
-        onNavigateToPublic={() => navigateToView('public')}
+  /* =======================================================
+     2. STUDENT ROUTES: /student, /student/login, /student/register
+     ======================================================= */
+  if (currentPath === '/student/login') {
+    if (isStudentAuthenticated) {
+      if (!student?.locationSetupCompleted) {
+        return <LocationOnboarding onComplete={() => refreshProfile()} />;
+      }
+      return (
+        <StudentDashboard
+          onNavigateToPublic={() => navigate('/')}
+        />
+      );
+    }
+    return (
+      <StudentLogin
+        onNavigateToRegister={() => navigate('/student/register')}
+        onNavigateToPublic={() => navigate('/')}
       />
     );
   } else if (currentView === 'student-verify-otp') {
@@ -557,11 +622,17 @@ const AppContent = () => {
 
 function App() {
   return (
-    <StudentAuthProvider>
+    <ThemeProvider>
       <AuthProvider>
-        <AppContent />
+        <StudentAuthProvider>
+          {/* FCM can safely use useAuth because it is inside AuthProvider */}
+          <FCMInitializer />
+
+          {/* Existing DISHA application */}
+          <AppContent />
+        </StudentAuthProvider>
       </AuthProvider>
-    </StudentAuthProvider>
+    </ThemeProvider>
   );
 }
 

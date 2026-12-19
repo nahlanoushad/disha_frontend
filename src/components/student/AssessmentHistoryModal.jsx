@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Calendar, Award, CheckCircle2, RotateCcw, Clock, ArrowRight } from 'lucide-react';
 
 const AssessmentHistoryModal = ({
@@ -8,6 +8,17 @@ const AssessmentHistoryModal = ({
   onSelectAttempt = () => {},
   onStartNewAttempt = () => {}
 }) => {
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('disha-modal-open');
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.body.classList.remove('disha-modal-open');
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const formatDate = (dateInput) => {

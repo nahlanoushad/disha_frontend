@@ -35,9 +35,16 @@ const isTokenExpired = (token) => {
 
 export const StudentAuthProvider = ({ children }) => {
   const [student, setStudent] = useState(null);
-  const [studentToken, setStudentToken] = useState(null);
-  const [isStudentLoading, setIsStudentLoading] = useState(true);
-  const [studentAuthError, setStudentAuthError] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem('disha_student_token'));
+  const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState(null);
+
+  const logout = () => {
+    localStorage.removeItem('disha_student_token');
+    setToken(null);
+    setStudent(null);
+    setAuthError(null);
+  };
 
   /**
    * Log out student session.
@@ -116,12 +123,35 @@ export const StudentAuthProvider = ({ children }) => {
 
       // Persist credentials
       localStorage.setItem('disha_student_token', authToken);
-      localStorage.setItem('disha_student_user', JSON.stringify(userData));
+      setToken(authToken);
+      setStudent(studentData);
+      return studentData;
+    } catch (err) {
+      setAuthError(err.message);
+      throw err;
+    }
+  };
 
-      setStudentToken(authToken);
-      setStudent(userData);
+  const register = async (data) => {
+    setAuthError(null);
+    try {
+      const response = await studentApi.register(data);
+      return response.data.student;
+    } catch (err) {
+      setAuthError(err.message);
+      throw err;
+    }
+  };
 
-      return response;
+  const refreshProfile = async () => {
+    const currentToken = token || localStorage.getItem('disha_student_token');
+    if (!currentToken) return null;
+    try {
+      const response = await studentApi.getProfile(currentToken);
+      if (response.data && response.data.student) {
+        setStudent(response.data.student);
+        return response.data.student;
+      }
     } catch (err) {
       const errorMsg = err.message || 'Student login failed. Please check your credentials.';
       setStudentAuthError(errorMsg);

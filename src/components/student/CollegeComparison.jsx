@@ -250,7 +250,8 @@ const CollegeComparison = ({
           marginBottom: '2rem'
         }}
       >
-        <table
+        <div className="disha-table-responsive">
+<table
           style={{
             width: '100%',
             borderCollapse: 'collapse',
@@ -418,6 +419,7 @@ const CollegeComparison = ({
             ))}
           </tbody>
         </table>
+</div>
       </div>
 
       {/* College Details Modal */}

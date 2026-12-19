@@ -396,10 +396,11 @@ const LocationOnboarding = ({ onComplete }) => {
           </div>
         ) : (
           <div
+            className="disha-onboarding-grid"
             style={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(320px, 460px) 1fr',
-              gap: '2rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
+              gap: 'clamp(1rem, 3vw, 2rem)',
               alignItems: 'start'
             }}
           >
