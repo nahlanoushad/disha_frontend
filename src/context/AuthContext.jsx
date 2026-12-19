@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api.js';
+import { hasModulePermission, isSuperAdminUser } from '../constants/adminPermissions.js';
 
 const AuthContext = createContext(null);
 
@@ -51,16 +52,33 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     setAuthError(null);
+    // Clear any previous administrator session before authenticating a new account
+    localStorage.removeItem('disha_admin_token');
+    setToken(null);
+    setAdmin(null);
+
     try {
       const response = await api.login(email, password);
       const authToken = response.token;
-      const adminData = response.data.admin;
+      let adminData = response.data.admin;
 
       localStorage.setItem('disha_admin_token', authToken);
       setToken(authToken);
+
+      // Refresh from GET /api/auth/me so backend MongoDB state is the source of truth
+      try {
+        const meResponse = await api.getMe(authToken);
+        if (meResponse?.data?.admin) {
+          adminData = meResponse.data.admin;
+        }
+      } catch {
+        // Fallback to login payload if immediate /me call fails transiently
+      }
+
       setAdmin(adminData);
       return adminData;
     } catch (err) {
+      logout();
       setAuthError(err.message);
       throw err;
     }
@@ -81,9 +99,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const isSuperAdmin = isSuperAdminUser(admin);
+  const permissions = isSuperAdmin
+    ? []
+    : Array.isArray(admin?.permissions)
+      ? admin.permissions
+      : [];
+
+  const hasPermission = useCallback(
+    (permissionKey) => hasModulePermission(admin, permissionKey),
+    [admin]
+  );
+
   const value = {
     admin,
     token,
+    role: admin?.role || null,
+    assignedCollege: admin?.assignedCollege || null,
+    permissions: isSuperAdmin ? admin?.permissions || [] : permissions,
+    isSuperAdmin,
+    hasPermission,
     isAuthenticated: !!admin && !!token,
     isLoading,
     authError,

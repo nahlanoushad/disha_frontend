@@ -6,6 +6,7 @@ export const useStudents = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [errorStatus, setErrorStatus] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
   const [search, setSearch] = useState('');
@@ -22,6 +23,7 @@ export const useStudents = () => {
   const fetchStudents = useCallback(async (params = {}) => {
     setIsLoading(true);
     setError(null);
+    setErrorStatus(null);
     try {
       const queryParams = {
         search: params.search ?? search,
@@ -37,6 +39,7 @@ export const useStudents = () => {
         }
       }
     } catch (err) {
+      setErrorStatus(err.status || null);
       setError(err.message || 'Failed to fetch students');
     } finally {
       setIsLoading(false);
@@ -60,8 +63,31 @@ export const useStudents = () => {
     }
   };
 
+  const assignStudentCollege = async (id, affiliatedCollege) => {
+    setIsSubmitting(true);
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const res = await api.assignStudentCollege(id, affiliatedCollege);
+      setSuccessMessage(
+        affiliatedCollege
+          ? 'Student affiliated college updated successfully'
+          : 'Student college affiliation cleared successfully'
+      );
+      await fetchStudents();
+      return { ok: true, student: res?.data?.student || null };
+    } catch (err) {
+      setErrorStatus(err.status || null);
+      setError(err.message || 'Failed to assign student college');
+      return { ok: false, message: err.message || 'Failed to assign student college' };
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const clearMessages = () => {
     setError(null);
+    setErrorStatus(null);
     setSuccessMessage(null);
   };
 
@@ -70,6 +96,7 @@ export const useStudents = () => {
     isLoading,
     isSubmitting,
     error,
+    errorStatus,
     successMessage,
     search, setSearch,
     status, setStatus,
@@ -78,6 +105,7 @@ export const useStudents = () => {
     pagination,
     fetchStudents,
     updateStudentStatus,
+    assignStudentCollege,
     clearMessages
   };
 };

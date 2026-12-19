@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { StudentAuthProvider, useStudentAuth } from './context/StudentAuthContext.jsx';
 import AdminLogin from './pages/AdminLogin.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
+import AcceptAdminInvite from './pages/AcceptAdminInvite.jsx';
 import StudentLogin from './pages/student/StudentLogin.jsx';
 import StudentRegister from './pages/student/StudentRegister.jsx';
 import StudentDashboard from './pages/student/StudentDashboard.jsx';
@@ -412,6 +413,9 @@ const AppContent = () => {
       const urlParams = new URLSearchParams(window.location.search);
 
       // Explicit pathname takes first precedence:
+      if (rawPath === '/admin/accept-invite') {
+        return '/admin/accept-invite';
+      }
       if (rawPath === '/admin' || rawPath.startsWith('/admin/')) {
         return '/admin';
       }
@@ -510,7 +514,19 @@ const AppContent = () => {
   }
 
   /* =======================================================
-     1. ADMIN ROUTE: /admin (AND /admin/*)
+     1. PUBLIC ADMIN INVITATION ACCEPTANCE: /admin/accept-invite
+     ======================================================= */
+  if (currentPath === '/admin/accept-invite') {
+    return (
+      <AcceptAdminInvite
+        onNavigateToLogin={() => navigate('/admin')}
+        onNavigateToPublic={() => navigate('/')}
+      />
+    );
+  }
+
+  /* =======================================================
+     1b. ADMIN ROUTE: /admin (AND /admin/*)
      ======================================================= */
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
     if (isAdminAuthenticated) {

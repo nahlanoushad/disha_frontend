@@ -10,7 +10,9 @@ async function request(endpoint, options = {}) {
     ...(options.headers || {})
   };
 
-  const token = options.token || localStorage.getItem('disha_admin_token');
+  const token = options.skipAuth
+    ? null
+    : (options.token || localStorage.getItem('disha_admin_token'));
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
@@ -370,6 +372,153 @@ export const api = {
     return request(`/colleges/${id}`, {
       method: 'DELETE'
     });
+  },
+
+  /**
+   * Sub-Admin Invitation Management
+   */
+  async createAdminInvitation(data) {
+    return request('/admin/invitations', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async getAdminInvitations(params = {}) {
+    const query = new URLSearchParams();
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    if (params.search) query.append('search', params.search);
+    if (params.status && params.status !== 'all') query.append('status', params.status);
+    const qs = query.toString();
+    return request(qs ? `/admin/invitations?${qs}` : '/admin/invitations');
+  },
+
+  async verifyAdminInvitation(token) {
+    const qs = new URLSearchParams({ token: token || '' }).toString();
+    return request(`/admin/invitations/verify?${qs}`, {
+      method: 'GET',
+      skipAuth: true
+    });
+  },
+
+  async acceptAdminInvitation(data) {
+    return request('/admin/invitations/accept', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      skipAuth: true
+    });
+  },
+
+  async resendAdminInvitation(id) {
+    return request(`/admin/invitations/${id}/resend`, {
+      method: 'POST'
+    });
+  },
+
+  async revokeAdminInvitation(id) {
+    return request(`/admin/invitations/${id}/revoke`, {
+      method: 'PATCH'
+    });
+  },
+
+  /**
+   * Sub-Admin Management (Super Admin only)
+   */
+  async getSubAdmins(params = {}) {
+    const query = new URLSearchParams();
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    if (params.search) query.append('search', params.search);
+    if (params.status && params.status !== 'all') query.append('status', params.status);
+    if (params.collegeId && params.collegeId !== 'all') query.append('collegeId', params.collegeId);
+    const qs = query.toString();
+    return request(qs ? `/admin/sub-admins?${qs}` : '/admin/sub-admins');
+  },
+
+  async getSubAdminById(id) {
+    return request(`/admin/sub-admins/${id}`);
+  },
+
+  async updateSubAdmin(id, data) {
+    return request(`/admin/sub-admins/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateSubAdminPermissions(id, permissions) {
+    return request(`/admin/sub-admins/${id}/permissions`, {
+      method: 'PATCH',
+      body: JSON.stringify({ permissions })
+    });
+  },
+
+  async updateSubAdminStatus(id, status) {
+    return request(`/admin/sub-admins/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
+  },
+
+  async updateSubAdminCollege(id, assignedCollege) {
+    return request(`/admin/sub-admins/${id}/college`, {
+      method: 'PATCH',
+      body: JSON.stringify({ assignedCollege })
+    });
+  },
+
+  /**
+   * Admin-Scoped Colleges & CBAC Stage 2 Assignment APIs
+   */
+  async getAdminColleges(params = {}) {
+    const query = new URLSearchParams();
+    if (params.search) query.append('search', params.search);
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    if (params.type) query.append('type', params.type);
+    if (params.district) query.append('district', params.district);
+    const qs = query.toString();
+    return request(qs ? `/admin/colleges?${qs}` : '/admin/colleges');
+  },
+
+  async getAdminCollegeById(id) {
+    return request(`/admin/colleges/${id}`);
+  },
+
+  async assignStudentCollege(id, affiliatedCollege) {
+    return request(`/admin/students/${id}/college`, {
+      method: 'PATCH',
+      body: JSON.stringify({ affiliatedCollege })
+    });
+  },
+
+  async assignInquiryCollege(id, collegeId) {
+    return request(`/admin/dashboard/inquiries/${id}/college`, {
+      method: 'PATCH',
+      body: JSON.stringify({ collegeId })
+    });
+  },
+
+  /**
+   * Audit Logs (Super Admin only, read-only)
+   */
+  async getAuditLogs(params = {}) {
+    const query = new URLSearchParams();
+    if (params.page) query.append('page', params.page);
+    if (params.limit) query.append('limit', params.limit);
+    if (params.search && String(params.search).trim()) query.append('search', String(params.search).trim());
+    if (params.module && params.module !== 'all') query.append('module', params.module);
+    if (params.action && params.action !== 'all') query.append('action', params.action);
+    if (params.collegeId && params.collegeId !== 'all') query.append('collegeId', params.collegeId);
+    if (params.fromDate) query.append('fromDate', params.fromDate);
+    if (params.toDate) query.append('toDate', params.toDate);
+    const qs = query.toString();
+    return request(qs ? `/admin/audit-logs?${qs}` : '/admin/audit-logs');
+  },
+
+  async getAuditLogById(id) {
+    return request(`/admin/audit-logs/${id}`);
   }
 };
 
